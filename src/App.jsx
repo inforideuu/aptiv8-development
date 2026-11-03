@@ -8,6 +8,7 @@ import AboutPage from './pages/AboutPage';
 import ProductsPage from './pages/ProductsPage';
 import A8CmmsPage from './pages/A8CmmsPage';
 import A8IotPage from './pages/A8IotPage';
+import A8AiDevelopmentPage from './pages/A8AiDevelopmentPage';
 import CaseStudiesPage from './pages/CaseStudiesPage';
 import IndustriesPage from './pages/IndustriesPage';
 import PartnersPage from './pages/PartnersPage';
@@ -105,6 +106,8 @@ function AppContent({ theme, toggleTheme }) {
         <Route path="/dragonfly-robot" element={<Page3DReveal><DragonflyRobotPage /></Page3DReveal>} />
         <Route path="/a8-cmms" element={<Page3DReveal><A8CmmsPage /></Page3DReveal>} />
         <Route path="/a8-iot" element={<Page3DReveal><A8IotPage /></Page3DReveal>} />
+        <Route path="/a8-ai-development" element={<Page3DReveal><A8AiDevelopmentPage /></Page3DReveal>} />
+        <Route path="/a8-ai" element={<Page3DReveal><A8AiDevelopmentPage /></Page3DReveal>} />
         <Route path="/case-studies" element={<Page3DReveal><CaseStudiesPage /></Page3DReveal>} />
         <Route path="/industries" element={<Page3DReveal><IndustriesPage /></Page3DReveal>} />
         <Route path="/partners" element={<Page3DReveal><PartnersPage /></Page3DReveal>} />

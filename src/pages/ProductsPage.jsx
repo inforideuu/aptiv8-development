@@ -1,6 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Layers, ArrowRight, LayoutGrid, CheckCircle, ChevronRight, Play, Video } from 'lucide-react';
+import { 
+  Layers, ArrowRight, LayoutGrid, CheckCircle, ChevronRight, Play, Video,
+  Wind, Activity, Cpu, TrendingUp, Sparkles, Network, Wrench, Building2,
+  Gauge, Thermometer, ShieldCheck, ArrowUpRight, CheckCircle2, Mail, Phone
+} from 'lucide-react';
 import Card from '../components/Card';
 import { svgs, productsList, showcasesList } from '../data/websiteData';
 import Reveal3D from '../components/Reveal3D';
@@ -8,11 +13,12 @@ import Reveal3D from '../components/Reveal3D';
 import { API_BASE_URL } from '../config';
 
 export default function ProductsPage() {
+  const location = useLocation();
   const [filter, setFilter] = useState('All');
   const [dbProducts, setDbProducts] = useState([]);
   const [dbShowcases, setDbShowcases] = useState([]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const fetchCmsData = async () => {
       try {
         const response = await fetch(`${API_BASE_URL}/api/cms/`);
@@ -26,17 +32,33 @@ export default function ProductsPage() {
       }
     };
     fetchCmsData();
+  }, []);
 
-    if (window.location.hash) {
-      const id = window.location.hash.substring(1);
-      const element = document.getElementById(id);
-      if (element) {
-        setTimeout(() => {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }, 120);
+  // Smooth hash navigation (e.g. #a8-acmv, #acmv)
+  useEffect(() => {
+    if (location.hash) {
+      const id = location.hash.replace('#', '');
+      const scrollToTarget = () => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return true;
+        }
+        return false;
+      };
+
+      if (!scrollToTarget()) {
+        const t1 = setTimeout(scrollToTarget, 100);
+        const t2 = setTimeout(scrollToTarget, 300);
+        const t3 = setTimeout(scrollToTarget, 650);
+        return () => {
+          clearTimeout(t1);
+          clearTimeout(t2);
+          clearTimeout(t3);
+        };
       }
     }
-  }, []);
+  }, [location.hash, location.pathname]);
 
   const categories = [
     'All',
@@ -177,6 +199,374 @@ export default function ProductsPage() {
 
           </div>
         </Reveal3D>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* A8 ACMV INTELLIGENCE PLATFORM (FLAGSHIP ENTERPRISE SPOTLIGHT)             */}
+      {/* ========================================================================= */}
+      <section id="a8-acmv" className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-bg-primary via-bg-secondary/40 to-bg-primary border-t border-border-color scroll-mt-24 relative overflow-hidden">
+        {/* Dual anchors for versatile linking */}
+        <div id="acmv" className="absolute top-0 pointer-events-none" />
+        <div id="acmv-platform" className="absolute top-0 pointer-events-none" />
+        {/* Subtle Ambient Atmosphere Glows */}
+        <div className="absolute top-1/4 -left-20 w-96 h-96 bg-red-500/5 dark:bg-red-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-[#c5a880]/10 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto relative z-10 space-y-20">
+          
+          {/* 1. CINEMATIC SPLIT HERO SPOTLIGHT */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+            
+            {/* Left Column: Authoritative Editorial & Narrative */}
+            <div className="lg:col-span-6 space-y-6">
+              <Reveal3D direction="up">
+                <div className="space-y-3.5">
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/20">
+                    <Wind className="w-3.5 h-3.5 text-accent" />
+                    <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-accent uppercase">
+                      FLAGSHIP PLATFORM SPOTLIGHT
+                    </span>
+                  </div>
+
+                  <h2 
+                    className="text-4xl sm:text-5xl lg:text-6xl font-bold text-text-primary tracking-tight leading-[1.1]"
+                    style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                  >
+                    A8 ACMV Intelligence Platform
+                  </h2>
+
+                  <p className="text-xs sm:text-sm font-mono font-bold tracking-[0.2em] text-[#c5a880] uppercase">
+                    Intelligent Building Operations. Smarter Climate Management.
+                  </p>
+                </div>
+              </Reveal3D>
+
+              <Reveal3D direction="up" delay={0.1}>
+                <div className="space-y-4 text-sm sm:text-base text-text-secondary leading-relaxed font-sans">
+                  <p>
+                    Transform building cooling and ventilation operations with the <strong className="text-text-primary font-semibold">A8 ACMV Intelligence Platform</strong> — an intelligent solution designed to enhance operational visibility, support informed decisions and advance building performance.
+                  </p>
+                  <p>
+                    By bringing together building systems, operational data and AI-driven intelligence, A8 helps facility teams gain deeper insights into ACMV operations and move towards smarter, more efficient building management.
+                  </p>
+                </div>
+              </Reveal3D>
+
+              {/* Core Feature Bullet Highlights */}
+              <Reveal3D direction="up" delay={0.15}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                  {[
+                    "Chiller Plant & AHU Optimization",
+                    "Dynamic Airflow & Thermal Comfort",
+                    "Continuous Sensor Telemetry",
+                    "Predictive Fault Detection (FDD)"
+                  ].map((feat, idx) => (
+                    <div key={idx} className="flex items-center gap-2.5 text-xs sm:text-sm text-text-primary font-medium">
+                      <div className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      </div>
+                      <span>{feat}</span>
+                    </div>
+                  ))}
+                </div>
+              </Reveal3D>
+
+              {/* CTAs */}
+              <Reveal3D direction="up" delay={0.2}>
+                <div className="pt-4 flex flex-wrap items-center gap-4">
+                  <a
+                    href="/contact"
+                    className="px-7 py-3.5 rounded-full bg-accent hover:bg-[#c20510] text-white font-bold text-xs uppercase tracking-widest transition-all shadow-xl shadow-red-600/25 hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer"
+                  >
+                    <span>Request Platform Demo</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+
+                  <a
+                    href="/a8-iot"
+                    className="px-7 py-3.5 rounded-full bg-bg-secondary hover:bg-bg-tertiary border border-border-color text-text-primary font-bold text-xs uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer hover:border-accent/40"
+                  >
+                    <span>Explore IoT Telemetry</span>
+                    <ArrowUpRight className="w-4 h-4 text-accent" />
+                  </a>
+                </div>
+              </Reveal3D>
+            </div>
+
+            {/* Right Column: High-Tech Telemetry Showcase Preview */}
+            <div className="lg:col-span-6">
+              <Reveal3D direction="left" delay={0.15}>
+                <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl dark:shadow-2xl bg-white dark:bg-slate-950 group">
+                  
+                  {/* High Quality Industrial Plant Image */}
+                  <div className="relative h-[380px] sm:h-[440px] w-full overflow-hidden">
+                    <img 
+                      src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80" 
+                      alt="Central Chiller Plant & ACMV Control" 
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/40 to-transparent dark:from-slate-950 dark:via-slate-950/50 dark:to-transparent" />
+                  </div>
+
+                  {/* Top Overlay Badge */}
+                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
+                    <div className="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-950/85 backdrop-blur-md border border-slate-200/80 dark:border-white/10 text-slate-800 dark:text-white flex items-center gap-2 shadow-sm">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                      <span className="text-[11px] font-mono uppercase tracking-wider font-bold">
+                        A8 ACMV AI Twin • Active
+                      </span>
+                    </div>
+
+                    <div className="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-950/85 backdrop-blur-md border border-slate-200/80 dark:border-white/10 text-amber-600 dark:text-amber-300 font-mono text-[11px] font-bold shadow-sm">
+                      COP: 6.42
+                    </div>
+                  </div>
+
+                  {/* Floating Telemetry Glassmorphism Cards Over Image */}
+                  <div className="absolute bottom-5 left-5 right-5 z-10 space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      {/* Metric 1 */}
+                      <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-950/85 backdrop-blur-md border border-slate-200/90 dark:border-white/10 text-slate-900 dark:text-white shadow-lg">
+                        <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-300 mb-1">
+                          <span>Central ΔT Lift</span>
+                          <Thermometer className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
+                        </div>
+                        <div className="text-xl font-bold font-display text-slate-900 dark:text-white">
+                          5.8°C <span className="text-[11px] font-mono font-normal text-emerald-600 dark:text-emerald-400">Optimal</span>
+                        </div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Zero Low Delta-T Waste</div>
+                      </div>
+
+                      {/* Metric 2 */}
+                      <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-950/85 backdrop-blur-md border border-slate-200/90 dark:border-white/10 text-slate-900 dark:text-white shadow-lg">
+                        <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-300 mb-1">
+                          <span>Chiller Efficiency</span>
+                          <Gauge className="w-3.5 h-3.5 text-accent" />
+                        </div>
+                        <div className="text-xl font-bold font-display text-slate-900 dark:text-white">
+                          0.548 <span className="text-[11px] font-mono font-normal text-emerald-600 dark:text-emerald-400">kW/RT</span>
+                        </div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">BCA Green Mark Platinum</div>
+                      </div>
+                    </div>
+
+                    {/* Metric 3: Airflow Status Bar */}
+                    <div className="p-3 rounded-2xl bg-white/95 dark:bg-slate-950/85 backdrop-blur-md border border-slate-200/90 dark:border-white/10 text-slate-900 dark:text-white flex items-center justify-between text-xs shadow-lg">
+                      <div className="flex items-center gap-2">
+                        <Wind className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">Dynamic AHU Ventilation:</span>
+                        <span className="font-mono text-cyan-600 dark:text-cyan-300 font-bold">18,400 CFM</span>
+                      </div>
+                      <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">CO₂ &lt; 540 PPM</span>
+                    </div>
+                  </div>
+
+                </div>
+              </Reveal3D>
+            </div>
+
+          </div>
+
+          {/* 2. KEY VALUE AREAS (6 VISUAL FLAGSHIP CARDS WITH DEDICATED IMAGES) */}
+          <div className="space-y-12">
+            <Reveal3D>
+              <div className="text-center max-w-3xl mx-auto space-y-3">
+                <span className="text-xs font-mono font-bold tracking-[0.25em] text-[#c5a880] uppercase">
+                  ENTERPRISE CAPABILITIES
+                </span>
+                <h3 
+                  className="text-3xl sm:text-4xl md:text-5xl font-bold text-text-primary tracking-tight"
+                  style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                >
+                  Key Value Areas
+                </h3>
+                <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                  Engineered to bring real-time intelligence, operational visibility, and autonomous optimization to mission-critical building facilities.
+                </p>
+              </div>
+            </Reveal3D>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[
+                {
+                  id: "01",
+                  title: "Intelligent Monitoring",
+                  desc: "Gain improved visibility into ACMV system operations and equipment performance.",
+                  tag: "Visibility & Telemetry",
+                  image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80",
+                  icon: Activity,
+                  iconColor: "text-blue-500",
+                  accentBg: "bg-blue-500/10 text-blue-500 border-blue-500/20"
+                },
+                {
+                  id: "02",
+                  title: "Operational Intelligence",
+                  desc: "Turn building operational data into meaningful insights for facility teams.",
+                  tag: "Analytics & Insights",
+                  image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80",
+                  icon: Cpu,
+                  iconColor: "text-red-500",
+                  accentBg: "bg-red-500/10 text-red-500 border-red-500/20"
+                },
+                {
+                  id: "03",
+                  title: "Performance Optimisation",
+                  desc: "Support data-driven decisions to improve system performance and operational efficiency.",
+                  tag: "Efficiency & kW/RT",
+                  image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80",
+                  icon: TrendingUp,
+                  iconColor: "text-emerald-500",
+                  accentBg: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
+                },
+                {
+                  id: "04",
+                  title: "Predictive Insights",
+                  desc: "Identify potential operational issues through intelligent analysis of available system data.",
+                  tag: "Anomaly Detection & FDD",
+                  image: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=800&q=80",
+                  icon: Sparkles,
+                  iconColor: "text-amber-500",
+                  accentBg: "bg-amber-500/10 text-amber-500 border-amber-500/20"
+                },
+                {
+                  id: "05",
+                  title: "Connected Building Systems",
+                  desc: "Enable integration with relevant building management and IoT infrastructure.",
+                  tag: "BMS & IoT Connectivity",
+                  image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80",
+                  icon: Network,
+                  iconColor: "text-cyan-500",
+                  accentBg: "bg-cyan-500/10 text-cyan-500 border-cyan-500/20"
+                },
+                {
+                  id: "06",
+                  title: "Smarter Facility Management",
+                  desc: "Support maintenance teams with better operational information and decision-making.",
+                  tag: "Decision Support & Workflows",
+                  image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
+                  icon: Wrench,
+                  iconColor: "text-purple-500",
+                  accentBg: "bg-purple-500/10 text-purple-500 border-purple-500/20"
+                }
+              ].map((card, idx) => {
+                const CardIcon = card.icon;
+                return (
+                  <Reveal3D key={card.id} delay={idx * 0.08}>
+                    <div className="group h-full flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 relative">
+                      
+                      {/* Top Crisp Image Header */}
+                      <div className="h-48 sm:h-52 w-full relative overflow-hidden bg-slate-100 dark:bg-slate-800">
+                        <img 
+                          src={card.image} 
+                          alt={card.title} 
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
+                        
+                        {/* Top Badges */}
+                        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between z-10">
+                          <span className="px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md text-white font-mono text-[10px] font-bold border border-white/10">
+                            {card.id}
+                          </span>
+
+                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider backdrop-blur-md border ${card.accentBg}`}>
+                            {card.tag}
+                          </span>
+                        </div>
+
+                        {/* Floating Icon in bottom corner of image */}
+                        <div className="absolute bottom-3 right-3 w-10 h-10 rounded-xl bg-white dark:bg-slate-900 shadow-md flex items-center justify-center z-10 border border-slate-200/80 dark:border-slate-700">
+                          <CardIcon className={`w-5 h-5 ${card.iconColor}`} />
+                        </div>
+                      </div>
+
+                      {/* Card Content Details */}
+                      <div className="p-6 sm:p-7 flex flex-col justify-between flex-grow space-y-4">
+                        <div className="space-y-2.5">
+                          <h4 className="text-xl font-bold font-display text-slate-900 dark:text-white group-hover:text-accent transition-colors leading-snug">
+                            {card.title}
+                          </h4>
+                          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
+                            {card.desc}
+                          </p>
+                        </div>
+
+                        <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-accent">
+                          <a href="/contact" className="inline-flex items-center gap-1.5 hover:underline">
+                            <span>Inquire ACMV Solution</span>
+                            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                          </a>
+                        </div>
+                      </div>
+
+                      {/* Animated Bottom Border Reveal Line */}
+                      <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-accent via-amber-500 to-accent transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
+                    </div>
+                  </Reveal3D>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3. BUILT FOR INTELLIGENT BUILDING OPERATIONS (GRAND EXECUTIVE SPOTLIGHT) */}
+          <Reveal3D delay={0.2}>
+            <div 
+              className="rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-2xl border border-slate-800 bg-cover bg-center"
+              style={{
+                backgroundImage: "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80')"
+              }}
+            >
+              {/* Dark Rich Architectural Overlay for Contrast */}
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-950/80 backdrop-blur-xs" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(227,6,19,0.2)_0%,transparent_60%)] pointer-events-none" />
+
+              <div className="relative z-10 max-w-3xl space-y-6">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-widest bg-white/10 text-white border border-white/20 backdrop-blur-md">
+                  <Building2 className="w-3.5 h-3.5 text-amber-400" />
+                  <span>ENTERPRISE BUILDING STANDARD</span>
+                </span>
+
+                <h3 
+                  className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight leading-tight"
+                  style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                >
+                  Built for Intelligent Building Operations
+                </h3>
+
+                <p className="text-base sm:text-lg text-slate-200 leading-relaxed font-sans">
+                  A8 ACMV Intelligence Platform brings AI-driven intelligence into building operations, helping organisations move towards more connected, informed and performance-oriented facility management.
+                </p>
+
+                <div className="pt-3 flex flex-wrap gap-4 items-center">
+                  <a
+                    href="/contact"
+                    className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-accent hover:bg-[#c20510] text-white font-bold text-xs uppercase tracking-widest transition-all shadow-xl shadow-red-600/30 hover:scale-105 active:scale-95 cursor-pointer"
+                  >
+                    <span>Request ACMV Platform Demo</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+
+                  <a
+                    href="/a8-iot"
+                    className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-xs uppercase tracking-widest transition-all backdrop-blur-md cursor-pointer"
+                  >
+                    <span>Explore Connected IoT Telemetry</span>
+                    <ArrowUpRight className="w-4 h-4 text-amber-300" />
+                  </a>
+                </div>
+
+                {/* Direct Executive Line */}
+                <div className="pt-2 flex items-center gap-2 text-xs text-slate-400 font-mono">
+                  <Mail className="w-3.5 h-3.5 text-accent" />
+                  <span>Priority Executive Inquiries:</span>
+                  <a href="mailto:hashim@aptiveight.com" className="text-amber-300 hover:underline">
+                    hashim@aptiveight.com
+                  </a>
+                </div>
+              </div>
+            </div>
+          </Reveal3D>
+
+        </div>
       </section>
 
       {/* VIDEO SHOWCASE SECTION */}

@@ -14,6 +14,22 @@ class ConsultationBooking(models.Model):
         return f"{self.name} - {self.company} on {self.date}"
 
 
+class A8CmmsLead(models.Model):
+    name = models.CharField(max_length=255)
+    company = models.CharField(max_length=255)
+    email = models.EmailField()
+    phone = models.CharField(max_length=50, blank=True, null=True)
+    facility_type = models.CharField(max_length=100, blank=True, null=True)
+    facility_size = models.CharField(max_length=100, blank=True, null=True)
+    inquiry_type = models.CharField(max_length=100, default='Demo Request')
+    source_page = models.CharField(max_length=100, default='Page 1 — Main Overview')
+    details = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.name} - {self.company} ({self.inquiry_type})"
+
+
 class CompanyOverview(models.Model):
     block_key = models.CharField(max_length=50, unique=True)
     title = models.CharField(max_length=255)

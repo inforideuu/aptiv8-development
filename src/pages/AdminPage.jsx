@@ -1,32 +1,100 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Calendar, Layers, Clock, Mail, Phone, Trash2, Plus, Save,
   Sparkles, RefreshCw, BarChart3, Database, ShieldAlert, Award, 
   Lock, Eye, EyeOff, FileText, Users, Heart, Edit3, X, Play, Video,
-  ChevronRight, Network, User, Bell, Menu, Filter, LogOut
+  ChevronRight, ChevronDown, Network, User, Bell, Menu, Filter, LogOut,
+  Building2, Download, ExternalLink, ShieldCheck, Volume2,
+  Cpu, Wifi, Brain
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { productsList, projectsData, showcasesList } from '../data/websiteData';
 import ThreeWireframe from '../components/ThreeWireframe';
 import { API_BASE_URL } from '../config';
 
+const moreLinks = [
+  { name: 'Services Offered', href: '/services', desc: 'Enterprise IT, Cloud & Advisory Solutions' },
+  { name: 'Co-Developed Projects', href: '/projects', desc: 'Joint Venture Technology & Innovation Highlights' },
+  { name: 'Case Studies', href: '/case-studies', desc: 'Proven Client Digital Transformation Stories' },
+  { name: 'Industries We Serve', href: '/industries', desc: 'Customized Vertical-Specific Deployments' },
+  { name: 'Partners Ecosystem', href: '/partners', desc: 'Global Technology Alliances & Integrations' },
+  { name: 'Resources & Insights', href: '/resources', desc: 'Whitepapers, Industry Articles & Technical Guides' },
+];
+
 const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'About Us', href: '/about' },
-  { name: 'Services Offered', href: '/services' },
-  { name: 'AI Products Suite', href: '/products' },
-  { name: 'Co-Developed Projects', href: '/projects' },
-  { name: 'A8 CMMS & ACMV', href: '/solutions' },    
-  { name: 'Case Studies', href: '/case-studies' },
-  { name: 'Industries We Serve', href: '/industries' },
-  { name: 'Partners Ecosystem', href: '/partners' },
-  { name: 'Resources & Insights', href: '/resources' },
+  { name: 'AI Product Suite', href: '/products' },
+  { 
+    name: 'AI Powered Smart Integrated Facilities Management', 
+    href: '/a8-cmms',
+    subPages: [
+      { 
+        title: 'A8 CMMS', 
+        href: '/a8-cmms?page=1', 
+        desc: 'Computerized Maintenance Management System',
+        pages: [
+          { title: 'Page 1 — Main Overview', href: '/a8-cmms?page=1', desc: 'Basics, Mobile CMMS App & Strategic ROI' },
+          { title: 'Page 2 — Features & Capabilities', href: '/a8-cmms?page=2', desc: '18 Enterprise CMMS Feature Modules' },
+          { title: 'Page 3 — Integrated Solutions & FAQ', href: '/a8-cmms?page=3', desc: 'Integrated Solutions & Enterprise FAQ' },
+        ]
+      },
+      { title: 'A8 IOT', href: '/a8-iot', desc: 'IoT & Condition-Based Monitoring Platform' },
+      { title: 'A8 AI Development', href: '/a8-ai-development', desc: 'Frontier Industrial AI, PINNs & Agentic Swarms' }
+    ]
+  },
   { name: 'Book Consultation', href: '/contact' },
+  { 
+    name: 'More', 
+    isMore: true,
+    items: moreLinks 
+  },
   { name: 'Admin Console', href: '/admin' },
 ];
 
+// High-tech synthesized notification chime using Web Audio API
+const playNotificationSound = () => {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    const ctx = new AudioContextClass();
+    if (ctx.state === 'suspended') {
+      ctx.resume();
+    }
+    const now = ctx.currentTime;
+    
+    // Primary Tone: D5 -> A5
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(587.33, now);
+    osc1.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+    gain1.gain.setValueAtTime(0.2, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.35);
+
+    // Harmonic chime note: D6
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(1174.66, now + 0.12);
+    gain2.gain.setValueAtTime(0.25, now + 0.12);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now + 0.12);
+    osc2.stop(now + 0.55);
+  } catch (err) {
+    console.warn('Unable to play notification sound:', err);
+  }
+};
+
 export default function AdminPage({ theme, toggleTheme }) {
+  const location = useLocation();
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return localStorage.getItem('isAdminAuthenticated') === 'true';
   });
@@ -35,14 +103,39 @@ export default function AdminPage({ theme, toggleTheme }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
+  const [navCmmsOpen, setNavCmmsOpen] = useState(true);
+  const [navShowSubMenu, setNavShowSubMenu] = useState(false);
+  const [navShowMoreMenu, setNavShowMoreMenu] = useState(false);
 
   const [bookings, setBookings] = useState([]);
+  const [cmmsLeads, setCmmsLeads] = useState([]);
+  const [leadSearchQuery, setLeadSearchQuery] = useState('');
+  const [leadSourceFilter, setLeadSourceFilter] = useState('all');
+  const lastLeadCountRef = useRef(null);
 
+  // Audio unlocker for browser autoplay policies
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchData();
-    }
-  }, [isAuthenticated]);
+    const unlockAudio = () => {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const dummy = new AudioCtx();
+          if (dummy.state === 'suspended') {
+            dummy.resume();
+          }
+          dummy.close();
+        }
+      } catch (e) {}
+      window.removeEventListener('click', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+    window.addEventListener('click', unlockAudio);
+    window.addEventListener('keydown', unlockAudio);
+    return () => {
+      window.removeEventListener('click', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+  }, []);
   
   // Bell & Filter States
   const [notifications, setNotifications] = useState([]);
@@ -208,8 +301,8 @@ export default function AdminPage({ theme, toggleTheme }) {
     }
   };
 
-  const fetchData = async () => {
-    setLoading(true);
+  const fetchData = async (isSilent = false, forceSound = false) => {
+    if (!isSilent) setLoading(true);
     setError(null);
     try {
       const adminRes = await fetch(`${API_BASE_URL}/api/admin-data/`);
@@ -218,17 +311,83 @@ export default function AdminPage({ theme, toggleTheme }) {
         const list = adminData.bookings || [];
         setBookings(list);
         
-        // Dynamically build notifications from bookings list (e.g. most recent 3)
+        let serverLeads = adminData.cmms_leads || [];
+        
+        // Clean up and synchronize offline backups without creating duplicates
+        try {
+          const localBackups = JSON.parse(localStorage.getItem('aptiv8_cmms_leads_backup') || '[]');
+          if (serverLeads.length > 0 && localBackups.length > 0) {
+            const serverEmails = new Set(serverLeads.map(l => (l.email || '').toLowerCase().trim()));
+            const serverPhones = new Set(serverLeads.map(l => (l.phone || '').trim()));
+            // Keep only local records that truly never reached the server
+            const unSynced = localBackups.filter(l => 
+              (!l.email || !serverEmails.has(l.email.toLowerCase().trim())) &&
+              (!l.phone || !serverPhones.has(l.phone.trim()))
+            );
+            localStorage.setItem('aptiv8_cmms_leads_backup', JSON.stringify(unSynced));
+            serverLeads = [...serverLeads, ...unSynced];
+          } else if (serverLeads.length === 0 && localBackups.length > 0) {
+            serverLeads = [...localBackups];
+          }
+        } catch (e) {
+          console.warn('Error syncing CMMS leads backup:', e);
+        }
+
+        // Deduplicate leads by unique ID and unique email+company signature
+        const seenIds = new Set();
+        const seenSignatures = new Set();
+        const deduplicatedLeads = [];
+        for (const lead of serverLeads) {
+          const signature = `${(lead.email || '').toLowerCase().trim()}|${(lead.company || '').toLowerCase().trim()}|${(lead.phone || '').trim()}`;
+          if (!seenIds.has(lead.id) && !seenSignatures.has(signature)) {
+            seenIds.add(lead.id);
+            seenSignatures.add(signature);
+            deduplicatedLeads.push(lead);
+          }
+        }
+        setCmmsLeads(deduplicatedLeads);
+        
+        // Dynamically build notifications from BOTH cmms_leads and bookings
         const savedCleared = localStorage.getItem('clearedNotificationIds');
         const clearedIds = savedCleared ? JSON.parse(savedCleared) : [];
-        const activeNotifs = list.slice(0, 3)
-          .map((b) => ({
-            id: b.id,
-            text: `New consultation request from ${b.company}`,
-            time: b.date ? `${b.date} • ${b.time}` : 'Recently'
-          }))
+
+        const cmmsNotifs = deduplicatedLeads.map((l) => {
+          const isIot = (l.inquiry_type || '').toLowerCase().includes('iot') || (l.source_page || '').toLowerCase().includes('iot');
+          return {
+            id: `cmms-${l.id}`,
+            category: isIot ? 'iot' : 'cmms',
+            title: isIot ? 'A8 IoT Demo & Consultation' : 'A8 CMMS Demo Request',
+            text: `${l.company || l.name || 'New Client'} requested ${isIot ? 'an A8 IoT' : 'an A8 CMMS'} Consultation`,
+            subText: `${l.name} • ${l.facility_type || l.source_page || ''} • ${l.email || l.phone || ''}`,
+            time: l.created_at ? new Date(l.created_at).toLocaleString() : 'Recently',
+            timestamp: l.created_at ? new Date(l.created_at).getTime() : Date.now(),
+            tab: 'cmms-leads'
+          };
+        });
+
+        const bookingNotifs = list.map((b) => ({
+          id: `booking-${b.id}`,
+          category: 'booking',
+          title: 'Consultation Booking',
+          text: `New consultation request from ${b.company}`,
+          subText: `${b.service || 'Advisory'} • ${b.email || ''}`,
+          time: b.date ? `${b.date} • ${b.time}` : 'Recently',
+          timestamp: b.date ? new Date(b.date).getTime() : 0,
+          tab: 'bookings'
+        }));
+
+        const combinedNotifs = [...cmmsNotifs, ...bookingNotifs]
+          .sort((a, b) => b.timestamp - a.timestamp)
           .filter(n => !clearedIds.includes(n.id));
-        setNotifications(activeNotifs);
+
+        setNotifications(combinedNotifs);
+
+        // Sound trigger on new lead/booking detection
+        const currentTotal = deduplicatedLeads.length + list.length;
+        if (forceSound || (lastLeadCountRef.current !== null && currentTotal > lastLeadCountRef.current)) {
+          playNotificationSound();
+        }
+        lastLeadCountRef.current = currentTotal;
       }
 
       // Fetch About content
@@ -264,16 +423,54 @@ export default function AdminPage({ theme, toggleTheme }) {
       }
 
     } catch (err) {
-      setError('Cannot connect to Django backend. Make sure it is running on port 8000.');
+      if (!isSilent) setError('Cannot connect to Django backend. Make sure it is running on port 8000.');
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchData();
-    }
+    if (!isAuthenticated) return;
+
+    // Initial fetch
+    fetchData();
+
+    // 1. Polling every 7 seconds for silent updates
+    const pollInterval = setInterval(() => {
+      fetchData(true);
+    }, 7000);
+
+    // 2. BroadcastChannel for instant cross-tab sound & sync
+    let channel;
+    try {
+      channel = new BroadcastChannel('aptiv8_leads_channel');
+      channel.onmessage = (event) => {
+        if (event.data?.type === 'NEW_LEAD') {
+          fetchData(true, true);
+        }
+      };
+    } catch (e) {}
+
+    // 3. Storage event fallback
+    const handleStorageEvent = (e) => {
+      if (e.key === 'aptiv8_new_lead_ping') {
+        fetchData(true, true);
+      }
+    };
+    window.addEventListener('storage', handleStorageEvent);
+
+    // 4. Tab focus
+    const handleFocus = () => {
+      fetchData(true);
+    };
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      clearInterval(pollInterval);
+      if (channel) channel.close();
+      window.removeEventListener('storage', handleStorageEvent);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, [isAuthenticated]);
 
   // Actions for Bookings
@@ -281,8 +478,80 @@ export default function AdminPage({ theme, toggleTheme }) {
     if (!window.confirm('Are you sure you want to delete this booking?')) return;
     try {
       const response = await fetch(`${API_BASE_URL}/api/bookings/${id}/`, { method: 'DELETE' });
-      if (response.ok) setBookings(prev => prev.filter(b => b.id !== id));
+      if (response.ok) {
+        setBookings(prev => prev.filter(b => b.id !== id));
+        setNotifications(prev => prev.filter(n => n.id !== `booking-${id}`));
+      }
     } catch (err) { console.error(err); }
+  };
+
+  // Actions for Unified AI-Powered Facilities Management Leads (IoT + CMMS)
+  const handleDeleteCmmsLead = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this lead?')) return;
+    try {
+      await fetch(`${API_BASE_URL}/api/cmms-leads/${id}/`, { method: 'DELETE' });
+    } catch (err) { console.error(err); }
+    setCmmsLeads(prev => prev.filter(l => l.id !== id));
+    setNotifications(prev => prev.filter(n => n.id !== `cmms-${id}`));
+    try {
+      const existing = JSON.parse(localStorage.getItem('aptiv8_cmms_leads_backup') || '[]');
+      localStorage.setItem('aptiv8_cmms_leads_backup', JSON.stringify(existing.filter(l => l.id !== id)));
+    } catch (e) {}
+  };
+
+  const handleExportCmmsLeadsCsv = () => {
+    if (cmmsLeads.length === 0) {
+      alert('No leads available to export.');
+      return;
+    }
+
+    // Explicit text formatting to completely avoid Excel ##### column-width error
+    const formatCsvDate = (dateVal) => {
+      if (!dateVal) return '""';
+      const d = new Date(dateVal);
+      if (isNaN(d.getTime())) return `"${dateVal}"`;
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      let hours = d.getHours();
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      const min = String(d.getMinutes()).padStart(2, '0');
+      // Using ="YYYY-MM-DD hh:mm AM" forces Excel to display exact text without ##### width error
+      return `="${yyyy}-${mm}-${dd} ${hours}:${min} ${ampm}"`;
+    };
+
+    const headers = ['ID', 'Origin Type', 'Date/Time', 'Name', 'Company', 'Email', 'Phone', 'Domain / Facility Type', 'Deployment Scale', 'Inquiry Type', 'Source Page', 'Requirements'];
+    const rows = cmmsLeads.map(l => {
+      const isIot = (l.inquiry_type || '').toLowerCase().includes('iot') || (l.source_page || '').toLowerCase().includes('iot');
+      return [
+        l.id,
+        isIot ? '"A8 IoT"' : '"A8 CMMS"',
+        formatCsvDate(l.created_at),
+        `"${(l.name || '').replace(/"/g, '""')}"`,
+        `"${(l.company || '').replace(/"/g, '""')}"`,
+        `"${(l.email || '').replace(/"/g, '""')}"`,
+        `"${(l.phone || '').replace(/"/g, '""')}"`,
+        `"${(l.facility_type || '').replace(/"/g, '""')}"`,
+        `"${(l.facility_size || '').replace(/"/g, '""')}"`,
+        `"${(l.inquiry_type || (isIot ? 'A8 IoT Demo & Consultation' : 'CMMS Demo Request')).replace(/"/g, '""')}"`,
+        `"${(l.source_page || '').replace(/"/g, '""')}"`,
+        `"${(l.details || '').replace(/"/g, '""')}"`
+      ];
+    });
+
+    // UTF-8 Byte Order Mark (\uFEFF) ensures Excel renders all characters and columns without format glitch
+    const bom = '\uFEFF';
+    const csvContent = bom + [headers.join(','), ...rows.map(e => e.join(','))].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `AI_Integrated_FM_Leads_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   // Company Overview Action
@@ -734,6 +1003,30 @@ export default function AdminPage({ theme, toggleTheme }) {
           {/* Navigation Items */}
           <nav className="flex flex-col gap-2.5">
             <button
+              onClick={() => setActiveTab('cmms-leads')}
+              className={`flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all duration-300 cursor-pointer ${
+                activeTab === 'cmms-leads'
+                  ? 'bg-gradient-to-r from-[#e30613] to-red-600 text-white shadow-lg shadow-red-600/30'
+                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <ShieldCheck className="h-5 w-5 shrink-0 text-red-400" />
+                <div className="flex flex-col text-left">
+                  <span className="font-bold text-xs sm:text-[13px] leading-tight">AI Powered SIFM lead</span>
+                  <span className="text-[10px] text-slate-400 font-mono mt-0.5">
+                    {cmmsLeads.length} Unified Inbound Inquiries
+                  </span>
+                </div>
+              </div>
+              {activeTab === 'cmms-leads' ? (
+                <ChevronRight className="h-4 w-4 shrink-0" />
+              ) : (
+                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+              )}
+            </button>
+
+            <button
               onClick={() => setActiveTab('bookings')}
               className={`flex items-center justify-between px-5 py-4 rounded-2xl text-sm font-semibold transition-all duration-300 cursor-pointer ${
                 activeTab === 'bookings'
@@ -743,7 +1036,7 @@ export default function AdminPage({ theme, toggleTheme }) {
             >
               <div className="flex items-center gap-3.5">
                 <Calendar className="h-5 w-5 shrink-0" />
-                <span>Bookings ({bookings.length})</span>
+                <span>Consultations ({bookings.length})</span>
               </div>
               {activeTab === 'bookings' && <ChevronRight className="h-4 w-4" />}
             </button>
@@ -827,12 +1120,19 @@ export default function AdminPage({ theme, toggleTheme }) {
             {/* Notification Bell */}
             <div className="relative">
               <button 
-                onClick={() => setShowNotifDropdown(!showNotifDropdown)} 
+                onClick={() => {
+                  const nextOpen = !showNotifDropdown;
+                  setShowNotifDropdown(nextOpen);
+                  if (nextOpen) {
+                    playNotificationSound();
+                  }
+                }} 
                 className="p-2.5 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-bg-secondary text-slate-600 dark:text-slate-300 shadow-xs relative cursor-pointer hover:border-accent transition-colors"
+                title="View Notifications"
               >
                 <Bell className="h-4.5 w-4.5" />
                 {notifications.length > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full bg-red-600 text-[9px] font-bold text-white flex items-center justify-center border border-white">
+                  <span className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full bg-red-600 text-[9px] font-bold text-white flex items-center justify-center border border-white animate-pulse">
                     {notifications.length}
                   </span>
                 )}
@@ -844,35 +1144,70 @@ export default function AdminPage({ theme, toggleTheme }) {
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    className="absolute right-0 mt-2.5 w-80 bg-white dark:bg-bg-secondary border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-4 z-50 text-slate-800 dark:text-slate-100"
+                    className="absolute right-0 mt-2.5 w-84 max-w-[90vw] bg-white dark:bg-bg-secondary border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-4 z-50 text-slate-800 dark:text-slate-100"
                   >
                     <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800/80 pb-2 mb-2">
-                      <span className="text-xs font-bold font-display">Notifications</span>
-                      {notifications.length > 0 && (
-                        <button 
-                          onClick={() => {
-                            const savedCleared = localStorage.getItem('clearedNotificationIds');
-                            const existingCleared = savedCleared ? JSON.parse(savedCleared) : [];
-                            const newCleared = [...existingCleared, ...notifications.map(n => n.id)];
-                            localStorage.setItem('clearedNotificationIds', JSON.stringify(newCleared));
-                            setNotifications([]);
-                          }} 
-                          className="text-[10px] text-accent hover:underline font-semibold cursor-pointer"
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold font-display">Notifications</span>
+                        <span className="px-1.5 py-0.5 rounded-full bg-red-100 dark:bg-red-950/60 text-[#e30613] text-[10px] font-bold font-mono">
+                          {notifications.length}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {/* Notification sound button */}
+                        <button
+                          onClick={playNotificationSound}
+                          className="p-1 rounded-md text-slate-400 hover:text-accent hover:bg-slate-100 dark:hover:bg-slate-850 transition-colors cursor-pointer"
+                          title="Play notification chime sound"
                         >
-                          Clear All
+                          <Volume2 className="h-3.5 w-3.5 text-accent" />
                         </button>
-                      )}
+
+                        {notifications.length > 0 && (
+                          <button 
+                            onClick={() => {
+                              const savedCleared = localStorage.getItem('clearedNotificationIds');
+                              const existingCleared = savedCleared ? JSON.parse(savedCleared) : [];
+                              const newCleared = [...existingCleared, ...notifications.map(n => n.id)];
+                              localStorage.setItem('clearedNotificationIds', JSON.stringify(newCleared));
+                              setNotifications([]);
+                            }} 
+                            className="text-[10px] text-accent hover:underline font-semibold cursor-pointer"
+                          >
+                            Clear All
+                          </button>
+                        )}
+                      </div>
                     </div>
                     {notifications.length === 0 ? (
-                      <div className="text-center py-4 text-xs text-slate-400">
-                        No new notifications.
+                      <div className="text-center py-6 text-xs text-slate-400 space-y-1">
+                        <Bell className="w-5 h-5 mx-auto text-slate-300 dark:text-slate-600 mb-1" />
+                        <p className="font-semibold text-slate-600 dark:text-slate-300">No new notifications</p>
+                        <p className="text-[10px] text-slate-400">Inbound CMMS demo requests and bookings will appear here.</p>
                       </div>
                     ) : (
-                      <div className="space-y-2 max-h-60 overflow-y-auto">
+                      <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                         {notifications.map(n => (
-                          <div key={n.id} className="p-2 bg-slate-50 dark:bg-bg-tertiary/40 rounded-xl text-xs flex flex-col gap-0.5 border border-slate-100 dark:border-slate-800/40">
-                            <span className="text-slate-700 dark:text-slate-200">{n.text}</span>
-                            <span className="text-[9px] text-slate-400 font-mono">{n.time}</span>
+                          <div 
+                            key={n.id} 
+                            onClick={() => {
+                              if (n.tab) setActiveTab(n.tab);
+                              setShowNotifDropdown(false);
+                            }}
+                            className="p-2.5 bg-slate-50 hover:bg-slate-100/80 dark:bg-bg-tertiary/40 dark:hover:bg-bg-tertiary/80 rounded-xl text-xs flex flex-col gap-1 border border-slate-100 dark:border-slate-800/40 cursor-pointer transition-colors"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+                                <span className={`w-1.5 h-1.5 rounded-full ${n.category === 'iot' ? 'bg-cyan-500' : n.category === 'cmms' ? 'bg-[#e30613]' : 'bg-blue-500'}`} />
+                                {n.title}
+                              </span>
+                              <span className="text-[9px] text-slate-400 font-mono">{n.time}</span>
+                            </div>
+                            <span className="text-slate-700 dark:text-slate-200 text-[11px] font-medium">{n.text}</span>
+                            {n.subText && (
+                              <span className="text-[10px] text-slate-400 font-sans">{n.subText}</span>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -971,86 +1306,509 @@ export default function AdminPage({ theme, toggleTheme }) {
                     });
 
                     return (
-                      <div className="grid grid-cols-1 gap-8 relative z-10">
+                      <div className="grid grid-cols-1 gap-5 relative z-10">
                         {filteredBookings.length === 0 ? (
-                          <div className="text-center py-16 bg-white/80 dark:bg-bg-secondary/80 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-3xl text-slate-400">
-                            No bookings found matching query.
+                          <div className="text-center py-16 bg-white/80 dark:bg-bg-secondary/80 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-3xl text-slate-400 relative z-10 space-y-3">
+                            <Calendar className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
+                            <p className="text-sm font-semibold">No consultation bookings found matching current query.</p>
+                            <p className="text-xs text-slate-400">Bookings submitted from the consultation scheduler will appear here.</p>
                           </div>
                         ) : (
                           filteredBookings.map((booking) => (
-                            <div key={booking.id} className="max-w-4xl mx-auto w-full p-6 bg-gradient-to-br from-white/95 via-white/90 to-amber-50/20 dark:from-bg-secondary/95 dark:via-bg-secondary/90 dark:to-amber-950/5 backdrop-blur-md border-l-4 border-l-amber-500 border border-slate-200/80 dark:border-slate-800/50 rounded-2xl shadow-lg hover:shadow-xl hover:border-amber-500/30 transition-all duration-500 flex flex-col justify-between relative overflow-hidden">
-                              <div className="flex justify-between items-center mb-4">
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-600 via-yellow-500 to-red-600 text-[8px] font-black text-white uppercase tracking-widest font-mono shadow-sm">
-                                  <Layers className="h-2.5 w-2.5" />
-                                  CORPORATE BOOKING
-                                </span>
-                                
-                                <button onClick={() => handleDeleteBooking(booking.id)} className="p-2 rounded-full border border-amber-200 dark:border-amber-900/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500 hover:text-white hover:border-amber-500 transition-all cursor-pointer shadow-xs">
-                                  <Trash2 className="h-4 w-4" />
+                            <div 
+                              key={booking.id} 
+                              className="w-full p-6 bg-white/95 dark:bg-bg-secondary/95 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-lg hover:shadow-xl transition-all duration-300 space-y-4 relative overflow-hidden"
+                            >
+                              {/* Top Bar of Card */}
+                              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                                <div className="flex items-center gap-2.5">
+                                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30">
+                                    <Calendar className="w-3 h-3" />
+                                    <span>Consultation Booking</span>
+                                  </span>
+
+                                  <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
+                                    <Clock className="w-3 h-3" />
+                                    {booking.date ? `${booking.date} • ${booking.time || ''}` : 'Scheduled Session'}
+                                  </span>
+                                </div>
+
+                                <button 
+                                  onClick={() => handleDeleteBooking(booking.id)} 
+                                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-red-600 hover:border-red-500/40 hover:bg-red-500/10 transition-all cursor-pointer"
+                                  title="Delete booking"
+                                >
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
-                              
-                              <h4 className="text-xl md:text-2xl font-extrabold font-display bg-clip-text text-transparent bg-gradient-to-r from-slate-900 via-amber-700 to-slate-900 dark:from-white dark:via-amber-400 dark:to-white mb-4 drop-shadow-xs">{booking.company}</h4>
-                              
-                              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                                {/* Left details grid */}
-                                <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-3">
-                                  {/* Rep */}
-                                  <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-950/30 dark:to-amber-900/10 border border-amber-200/30 dark:border-amber-900/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                                      <User className="h-3.5 w-3.5" />
-                                    </div>
-                                    <div>
-                                      <span className="text-[9px] uppercase tracking-wider text-slate-400 font-bold block">Representative</span>
-                                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{booking.name}</span>
-                                    </div>
-                                  </div>
-                                  
-                                  {/* Email */}
-                                  <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-950/30 dark:to-amber-900/10 border border-amber-200/30 dark:border-amber-900/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                                      <Mail className="h-3.5 w-3.5" />
-                                    </div>
-                                    <div>
-                                      <span className="text-[9px] uppercase tracking-wider text-slate-400 font-bold block">Email</span>
-                                      <a href={`mailto:${booking.email}`} className="text-xs font-bold text-slate-800 dark:text-slate-100 hover:text-amber-500 hover:underline break-all">{booking.email}</a>
-                                    </div>
-                                  </div>
-                                  
-                                  {/* Phone */}
-                                  <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-950/30 dark:to-amber-900/10 border border-amber-200/30 dark:border-amber-900/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                                      <Phone className="h-3.5 w-3.5" />
-                                    </div>
-                                    <div>
-                                      <span className="text-[9px] uppercase tracking-wider text-slate-400 font-bold block">Phone</span>
-                                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{booking.phone}</span>
-                                    </div>
-                                  </div>
-                                  
-                                  {/* Date & Time */}
-                                  <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-950/30 dark:to-amber-900/10 border border-amber-200/30 dark:border-amber-900/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                                      <Calendar className="h-3.5 w-3.5" />
-                                    </div>
-                                    <div>
-                                      <span className="text-[9px] uppercase tracking-wider text-slate-400 font-bold block">Date & Time</span>
-                                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{booking.date} • {booking.time}</span>
-                                    </div>
+
+                              {/* Company & Representative */}
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                  <h4 className="text-xl sm:text-2xl font-bold font-display text-slate-900 dark:text-white">
+                                    {booking.company}
+                                  </h4>
+                                  <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                                    <User className="w-3.5 h-3.5 text-slate-400" />
+                                    <span className="font-semibold">{booking.name}</span>
+                                    {booking.service && (
+                                      <>
+                                        <span className="text-slate-300 dark:text-slate-700">•</span>
+                                        <span className="text-amber-600 dark:text-amber-400 font-mono text-[11px] font-bold">{booking.service}</span>
+                                      </>
+                                    )}
                                   </div>
                                 </div>
-                                
-                                {/* Right quote block */}
-                                <div className="lg:col-span-5 p-4 bg-slate-50 dark:bg-bg-tertiary/40 rounded-xl border border-slate-100 dark:border-slate-800/40 relative min-h-[100px] flex items-center justify-center overflow-hidden">
-                                  <span className="absolute top-2 left-2 text-2xl font-serif text-amber-500/40">“</span>
-                                  <p className="text-xs text-slate-500 dark:text-slate-400 italic text-center px-4 leading-relaxed relative z-10">
-                                    {booking.details || "No consultation details provided."}
+                              </div>
+
+                              {/* Details Grid - Clean 3-column layout */}
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80 text-xs">
+                                <div>
+                                  <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">Email Address</span>
+                                  <a href={`mailto:${booking.email}`} className="font-semibold text-slate-800 dark:text-slate-200 hover:text-amber-500 transition-colors truncate block">
+                                    {booking.email}
+                                  </a>
+                                </div>
+
+                                <div>
+                                  <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">Phone / WhatsApp</span>
+                                  {booking.phone ? (
+                                    <a href={`tel:${booking.phone}`} className="font-semibold text-slate-800 dark:text-slate-200 hover:text-amber-500 transition-colors block">
+                                      {booking.phone}
+                                    </a>
+                                  ) : (
+                                    <span className="text-slate-400 italic">Not provided</span>
+                                  )}
+                                </div>
+
+                                <div>
+                                  <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">Consultation Slot</span>
+                                  <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate">
+                                    {booking.date ? `${booking.date} (${booking.time || 'TBD'})` : 'To be confirmed'}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {/* Requirements / Notes */}
+                              {booking.details && (
+                                <div className="p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-900/30 text-xs">
+                                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 block mb-1">
+                                    Consultation Scope / Client Notes:
+                                  </span>
+                                  <p className="text-slate-700 dark:text-slate-300 font-sans leading-relaxed">
+                                    "{booking.details}"
                                   </p>
+                                </div>
+                              )}
+
+                              {/* Card Actions */}
+                              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                                <span className="text-[11px] text-slate-400 font-mono">
+                                  Booking ID: <strong className="text-slate-600 dark:text-slate-300 font-bold">#{booking.id}</strong>
+                                </span>
+
+                                <div className="flex items-center gap-2">
+                                  <a
+                                    href={`mailto:${booking.email}?subject=Aptiv8%20Consultation%20Confirmation%20for%20${encodeURIComponent(booking.company)}&body=Hi%20${encodeURIComponent(booking.name)},%0D%0A%0D%0AThank%20you%20for%20booking%20a%20consultation%20with%20Aptiv8.%20We%20confirm%20your%20session%20on%20${encodeURIComponent(booking.date || '')}%20at%20${encodeURIComponent(booking.time || '')}.%0D%0A%0D%0ABest%20regards,%0D%0AAptiv8%20Advisory%20Team`}
+                                    className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                                  >
+                                    <Mail className="w-3.5 h-3.5" />
+                                    <span>Email Client</span>
+                                  </a>
+                                  {booking.phone && (
+                                    <a
+                                      href={`https://wa.me/${(booking.phone || '').replace(/[^0-9]/g, '')}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="px-4 py-2 rounded-xl border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                                    >
+                                      <Phone className="w-3.5 h-3.5" />
+                                      <span>WhatsApp</span>
+                                    </a>
+                                  )}
                                 </div>
                               </div>
                             </div>
                           ))
                         )}
+                      </div>
+                    );
+                  })()}
+                </motion.div>
+              )}
+
+              {/* DEDICATED AI POWERED SMART INTEGRATED FACILITIES MANAGEMENT LEADS VIEW */}
+              {activeTab === 'cmms-leads' && (
+                <motion.div
+                  key="cmms-leads"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  className="space-y-6 relative"
+                >
+                  <ThreeWireframe theme={theme} />
+
+                  {/* Header */}
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/60 dark:border-slate-800/40 pb-6 mb-6 relative">
+                    <div>
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-[#e30613] text-[10px] font-mono font-bold uppercase tracking-wider mb-2">
+                        <Sparkles className="w-3 h-3" />
+                        <span>Unified Inbound Intelligence</span>
+                      </div>
+                      <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-slate-900 dark:text-white leading-tight">
+                        AI Powered SIFM lead
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">
+                        Unified inbound consultation pipeline capturing A8 IoT (Smart Building, Retail, Facility, Energy, Space) and A8 CMMS enterprise inquiries in one centralized command center.
+                      </p>
+                      <div className="w-20 h-1 bg-gradient-to-r from-red-600 via-cyan-500 to-amber-500 mt-3 rounded-full" />
+                    </div>
+
+                    <div className="flex items-center gap-3 relative z-10 shrink-0">
+                      <button
+                        onClick={handleExportCmmsLeadsCsv}
+                        className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-bg-secondary hover:border-emerald-500 text-slate-700 dark:text-slate-200 hover:text-emerald-500 text-xs font-bold transition-all flex items-center gap-2 shadow-xs cursor-pointer"
+                        title="Download CSV spreadsheet of all unified leads"
+                      >
+                        <Download className="w-4 h-4 text-emerald-500" />
+                        <span>Export CSV</span>
+                      </button>
+
+                      <button
+                        onClick={fetchData}
+                        className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-bg-secondary hover:border-accent text-slate-600 dark:text-slate-300 hover:text-accent transition-all cursor-pointer shadow-xs"
+                        title="Refresh leads"
+                      >
+                        <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Summary KPI Cards */}
+                  {(() => {
+                    const iotLeadsCount = cmmsLeads.filter(l => (l.inquiry_type || '').toLowerCase().includes('iot') || (l.source_page || '').toLowerCase().includes('iot')).length;
+                    const cmmsLeadsCount = cmmsLeads.length - iotLeadsCount;
+                    const directContactCount = cmmsLeads.filter(l => Boolean(l.phone && l.email)).length;
+
+                    return (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
+                        <div className="p-4 rounded-2xl bg-white/90 dark:bg-bg-secondary/90 border border-slate-200/80 dark:border-slate-800 shadow-sm backdrop-blur-xs">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold block">
+                            Total Unified Leads
+                          </span>
+                          <div className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mt-1">
+                            {cmmsLeads.length}
+                          </div>
+                          <span className="text-[10px] text-emerald-500 font-semibold flex items-center gap-1 mt-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            Live Synchronized
+                          </span>
+                        </div>
+
+                        <div className="p-4 rounded-2xl bg-white/90 dark:bg-bg-secondary/90 border border-slate-200/80 dark:border-slate-800 shadow-sm backdrop-blur-xs">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#e30613] font-bold block">
+                            A8 CMMS Inbound Leads
+                          </span>
+                          <div className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mt-1">
+                            {cmmsLeadsCount}
+                          </div>
+                          <span className="text-[10px] text-slate-400 font-sans mt-1 block">
+                            Maintenance, Assets & Work Orders
+                          </span>
+                        </div>
+
+                        <div className="p-4 rounded-2xl bg-white/90 dark:bg-bg-secondary/90 border border-slate-200/80 dark:border-slate-800 shadow-sm backdrop-blur-xs">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-bold block">
+                            A8 IoT Consultations
+                          </span>
+                          <div className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mt-1">
+                            {iotLeadsCount}
+                          </div>
+                          <span className="text-[10px] text-slate-400 font-sans mt-1 block">
+                            Smart Building, Energy, Retail & Space
+                          </span>
+                        </div>
+
+                        <div className="p-4 rounded-2xl bg-white/90 dark:bg-bg-secondary/90 border border-slate-200/80 dark:border-slate-800 shadow-sm backdrop-blur-xs">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-amber-500 font-bold block">
+                            Direct Contact Verified
+                          </span>
+                          <div className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mt-1">
+                            {directContactCount}
+                          </div>
+                          <span className="text-[10px] text-slate-400 font-sans mt-1 block">
+                            Verified Phone & Email Available
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Filter Pills & Search Bar */}
+                  <div className="p-4 rounded-2xl bg-white/90 dark:bg-bg-secondary/90 border border-slate-200/80 dark:border-slate-800 shadow-sm backdrop-blur-xs relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        onClick={() => setLeadSourceFilter('all')}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          leadSourceFilter === 'all'
+                            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        All Leads ({cmmsLeads.length})
+                      </button>
+
+                      <button
+                        onClick={() => setLeadSourceFilter('cmms')}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                          leadSourceFilter === 'cmms'
+                            ? 'bg-[#e30613] text-white shadow-xs'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        <span>A8 CMMS ({cmmsLeads.filter(l => !((l.inquiry_type || '').toLowerCase().includes('iot') || (l.source_page || '').toLowerCase().includes('iot') || (l.inquiry_type || '').toLowerCase().includes('ai') || (l.source_page || '').toLowerCase().includes('ai'))).length})</span>
+                      </button>
+
+                      <button
+                        onClick={() => setLeadSourceFilter('iot')}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                          leadSourceFilter === 'iot'
+                            ? 'bg-cyan-600 text-white shadow-xs'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        <Cpu className="w-3 h-3" />
+                        <span>A8 IoT ({cmmsLeads.filter(l => !((l.inquiry_type || '').toLowerCase().includes('ai') || (l.source_page || '').toLowerCase().includes('ai')) && ((l.inquiry_type || '').toLowerCase().includes('iot') || (l.source_page || '').toLowerCase().includes('iot'))).length})</span>
+                      </button>
+
+                      <button
+                        onClick={() => setLeadSourceFilter('ai')}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                          leadSourceFilter === 'ai'
+                            ? 'bg-violet-600 text-white shadow-xs'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        <Brain className="w-3 h-3" />
+                        <span>A8 AI ({cmmsLeads.filter(l => (l.inquiry_type || '').toLowerCase().includes('ai') || (l.source_page || '').toLowerCase().includes('ai')).length})</span>
+                      </button>
+                    </div>
+
+                    <div className="flex-1 md:max-w-md">
+                      <input
+                        type="text"
+                        placeholder="Search leads by name, company, email, domain, phone, or requirements..."
+                        value={leadSearchQuery}
+                        onChange={(e) => setLeadSearchQuery(e.target.value)}
+                        className="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-[#e30613]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Leads List Rendering */}
+                  {(() => {
+                    const isAiLead = (l) => (l.inquiry_type || '').toLowerCase().includes('ai') || (l.source_page || '').toLowerCase().includes('ai');
+                    const isIotLead = (l) => !isAiLead(l) && ((l.inquiry_type || '').toLowerCase().includes('iot') || (l.source_page || '').toLowerCase().includes('iot'));
+                    const isCmmsLead = (l) => !isAiLead(l) && !isIotLead(l);
+
+                    const filtered = cmmsLeads.filter((l) => {
+                      if (leadSourceFilter === 'cmms' && !isCmmsLead(l)) return false;
+                      if (leadSourceFilter === 'iot' && !isIotLead(l)) return false;
+                      if (leadSourceFilter === 'ai' && !isAiLead(l)) return false;
+
+                      const q = leadSearchQuery.toLowerCase();
+                      if (!q) return true;
+                      return (
+                        (l.name || '').toLowerCase().includes(q) ||
+                        (l.company || '').toLowerCase().includes(q) ||
+                        (l.email || '').toLowerCase().includes(q) ||
+                        (l.phone || '').toLowerCase().includes(q) ||
+                        (l.facility_type || '').toLowerCase().includes(q) ||
+                        (l.facility_size || '').toLowerCase().includes(q) ||
+                        (l.source_page || '').toLowerCase().includes(q) ||
+                        (l.inquiry_type || '').toLowerCase().includes(q) ||
+                        (l.details || '').toLowerCase().includes(q)
+                      );
+                    });
+
+                    if (filtered.length === 0) {
+                      return (
+                        <div className="text-center py-16 bg-white/80 dark:bg-bg-secondary/80 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-3xl text-slate-400 relative z-10 space-y-3">
+                          <ShieldCheck className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
+                          <p className="text-sm font-semibold">No leads found matching current query or category filter.</p>
+                          <p className="text-xs text-slate-400">Inbound requests submitted from A8 AI, A8 IoT or A8 CMMS forms will instantly appear here.</p>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="grid grid-cols-1 gap-5 relative z-10">
+                        {filtered.map((lead) => {
+                          const isAi = isAiLead(lead);
+                          const isIot = isIotLead(lead);
+
+                          return (
+                            <div
+                              key={lead.id}
+                              className={`w-full p-6 bg-white/95 dark:bg-bg-secondary/95 border rounded-3xl shadow-lg hover:shadow-xl transition-all duration-300 space-y-4 relative overflow-hidden ${
+                                isAi
+                                  ? 'border-violet-500/30 hover:border-violet-500/60'
+                                  : isIot
+                                  ? 'border-cyan-500/30 hover:border-cyan-500/60'
+                                  : 'border-slate-200/80 dark:border-slate-800 hover:border-red-500/40'
+                              }`}
+                            >
+                              {/* Top Bar of Card */}
+                              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {isAi ? (
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/30">
+                                      <Brain className="w-3 h-3" />
+                                      <span>A8 AI Lead</span>
+                                    </span>
+                                  ) : isIot ? (
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/30">
+                                      <Cpu className="w-3 h-3" />
+                                      <span>A8 IoT Lead</span>
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border bg-red-500/10 text-[#e30613] border-red-500/30">
+                                      <Sparkles className="w-3 h-3" />
+                                      <span>A8 CMMS Lead</span>
+                                    </span>
+                                  )}
+
+                                  {lead.facility_type && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                      <Layers className="w-2.5 h-2.5 text-accent" />
+                                      {lead.facility_type}
+                                    </span>
+                                  )}
+
+                                  {lead.source_page && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100/60 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                                      {lead.source_page}
+                                    </span>
+                                  )}
+
+                                  <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1 ml-auto sm:ml-0">
+                                    <Clock className="w-3 h-3" />
+                                    {lead.created_at ? new Date(lead.created_at).toLocaleString() : 'Just now'}
+                                  </span>
+                                </div>
+
+                                <button
+                                  onClick={() => handleDeleteCmmsLead(lead.id)}
+                                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-red-600 hover:border-red-500/40 hover:bg-red-500/10 transition-all cursor-pointer"
+                                  title="Delete lead"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+
+                              {/* Company & Rep */}
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                  <h4 className="text-xl sm:text-2xl font-bold font-display text-slate-900 dark:text-white">
+                                    {lead.company}
+                                  </h4>
+                                  <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                                    <User className="w-3.5 h-3.5 text-slate-400" />
+                                    <span className="font-semibold">{lead.name}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Details Grid - Responsive layout */}
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80 text-xs">
+                                <div>
+                                  <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">Email Address</span>
+                                  <a href={`mailto:${lead.email}`} className="font-semibold text-slate-800 dark:text-slate-200 hover:text-[#e30613] transition-colors truncate block">
+                                    {lead.email}
+                                  </a>
+                                </div>
+
+                                <div>
+                                  <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">Phone / WhatsApp</span>
+                                  {lead.phone ? (
+                                    <a href={`tel:${lead.phone}`} className="font-semibold text-slate-800 dark:text-slate-200 hover:text-[#e30613] transition-colors block">
+                                      {lead.phone}
+                                    </a>
+                                  ) : (
+                                    <span className="text-slate-400 italic">Not provided</span>
+                                  )}
+                                </div>
+
+                                <div>
+                                  <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">Domain / Type</span>
+                                  <span className="font-semibold text-slate-800 dark:text-slate-200 truncate block">
+                                    {lead.facility_type || lead.inquiry_type || 'General Consultation'}
+                                  </span>
+                                </div>
+
+                                <div>
+                                  <span className="text-[10px] font-mono text-slate-400 block uppercase font-bold">Deployment Scale</span>
+                                  <span className="font-semibold text-slate-800 dark:text-slate-200 truncate block">
+                                    {lead.facility_size || 'Enterprise Standard'}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {/* Requirements / Notes */}
+                              {lead.details && (
+                                <div className="p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-900/30 text-xs">
+                                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 block mb-1">
+                                    Specific Client Requirements:
+                                  </span>
+                                  <p className="text-slate-700 dark:text-slate-300 font-sans leading-relaxed">
+                                    "{lead.details}"
+                                  </p>
+                                </div>
+                              )}
+
+                              {/* Card Actions */}
+                              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                                <span className="text-[11px] text-slate-400 font-mono">
+                                  Lead ID: <strong className="text-slate-600 dark:text-slate-300 font-bold">#{lead.id}</strong>
+                                </span>
+
+                                <div className="flex items-center gap-2">
+                                  <a
+                                    href={
+                                      isAi
+                                        ? `mailto:${lead.email}?subject=A8%20AI%20Engineering%20%26%20Architecture%20Consultation%20for%20${encodeURIComponent(lead.company)}&body=Hi%20${encodeURIComponent(lead.name)},%0D%0A%0D%0AThank%20you%20for%20requesting%20an%20A8%20AI%20Architecture%20Consultation%20for%20${encodeURIComponent(lead.company)}%20(${encodeURIComponent(lead.facility_type || 'Industrial AI')}).%0D%0A%0D%0ABest%20regards,%0D%0AAptiv8%20AI%20Solutions`
+                                        : isIot
+                                        ? `mailto:${lead.email}?subject=A8%20IoT%20Demo%20%26%20Consultation%20for%20${encodeURIComponent(lead.company)}&body=Hi%20${encodeURIComponent(lead.name)},%0D%0A%0D%0AThank%20you%20for%20requesting%20an%20A8%20IoT%20Demo%20%26%20Consultation%20for%20${encodeURIComponent(lead.company)}%20(${encodeURIComponent(lead.facility_type || 'Smart Facilities')}).%0D%0A%0D%0ABest%20regards,%0D%0AAptiv8%20Solutions`
+                                        : `mailto:${lead.email}?subject=A8%20CMMS%20Consultation%20for%20${encodeURIComponent(lead.company)}&body=Hi%20${encodeURIComponent(lead.name)},%0D%0A%0D%0AThank%20you%20for%20your%20inquiry%20regarding%20A8%20CMMS.%0D%0A%0D%0ABest%20regards,%0D%0AAptiv8%20Solutions`
+                                    }
+                                    className={`px-4 py-2 rounded-xl text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs ${
+                                      isAi
+                                        ? 'bg-violet-600 hover:bg-violet-700'
+                                        : isIot
+                                        ? 'bg-cyan-600 hover:bg-cyan-700'
+                                        : 'bg-[#e30613] hover:bg-[#c20510]'
+                                    }`}
+                                  >
+                                    <Mail className="w-3.5 h-3.5" />
+                                    <span>{isAi ? 'Email AI Lead' : isIot ? 'Email IoT Lead' : 'Email CMMS Lead'}</span>
+                                  </a>
+                                  {lead.phone && (
+                                    <a
+                                      href={`https://wa.me/${(lead.phone || '').replace(/[^0-9]/g, '')}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="px-4 py-2 rounded-xl border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                                    >
+                                      <Phone className="w-3.5 h-3.5" />
+                                      <span>WhatsApp</span>
+                                    </a>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     );
                   })()}
@@ -1981,14 +2739,14 @@ export default function AdminPage({ theme, toggleTheme }) {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 bottom-0 z-55 w-full sm:w-[400px] max-w-full bg-white dark:bg-bg-secondary border-l border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-8 pt-28 pb-8 flex flex-col justify-between overflow-y-auto text-slate-800 dark:text-slate-100"
+              className="fixed top-0 right-0 bottom-0 z-55 w-full sm:w-[420px] max-w-full bg-white dark:bg-bg-secondary border-l border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-8 pt-24 pb-8 flex flex-col justify-between overflow-y-auto text-slate-800 dark:text-slate-100"
             >
               {/* Close Button */}
               <button 
                 onClick={() => setIsNavDrawerOpen(false)}
                 className="absolute right-6 top-6 p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer shadow-xs"
               >
-                <X className="h-5 w-5" />
+                <X className="h-6 w-6" />
               </button>
 
               <div className="w-full relative z-10">
@@ -2010,32 +2768,273 @@ export default function AdminPage({ theme, toggleTheme }) {
                   animate="show"
                   className="flex flex-col gap-1.5"
                 >
-                  {navLinks.map((link) => (
-                    <motion.div
-                      key={link.name}
-                      variants={{
-                        hidden: { opacity: 0, x: 25 },
-                        show: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 120, damping: 14 } }
-                      }}
-                    >
-                      <Link
-                        to={link.href}
-                        className="group flex items-center justify-between py-2.5 border-b border-slate-100 dark:border-slate-850 hover:border-accent/40 transition-colors cursor-pointer"
+                  {navLinks.map((link) => {
+                    const hasSubPages = Boolean(link.subPages);
+                    const isMore = Boolean(link.isMore);
+                    const isActive = location.pathname === link.href;
+                    const isMoreActive = isMore && moreLinks.some(sub => location.pathname === sub.href);
+
+                    return (
+                      <motion.div
+                        key={link.name}
+                        variants={{
+                          hidden: { opacity: 0, x: 25 },
+                          show: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 120, damping: 14 } }
+                        }}
+                        className="relative"
+                        onMouseEnter={() => {
+                          if (hasSubPages) setNavShowSubMenu(true);
+                          if (isMore) setNavShowMoreMenu(true);
+                        }}
+                        onMouseLeave={() => {
+                          if (hasSubPages) setNavShowSubMenu(false);
+                          if (isMore) setNavShowMoreMenu(false);
+                        }}
                       >
-                        <span className="text-lg font-bold font-display group-hover:text-accent transition-colors text-slate-800 dark:text-slate-100">
-                          {link.name}
-                        </span>
-                        <span className="text-xs font-semibold text-accent/0 group-hover:text-accent/100 transform translate-x-[-10px] group-hover:translate-x-0 transition-all font-display">
-                          Explore →
-                        </span>
-                      </Link>
-                    </motion.div>
-                  ))}
+                        <div className="flex flex-col">
+                          {hasSubPages ? (
+                            <button
+                              type="button"
+                              onClick={() => setNavShowSubMenu(!navShowSubMenu)}
+                              className="group flex items-start justify-between py-2.5 border-b border-slate-100 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer text-left w-full"
+                            >
+                              <span className={`text-xs sm:text-sm md:text-base font-bold font-display group-hover:text-accent transition-colors leading-snug whitespace-nowrap overflow-hidden text-ellipsis ${
+                                location.pathname.startsWith('/a8-') 
+                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm' 
+                                  : 'text-slate-900 dark:text-slate-100'
+                              }`}>
+                                {link.name}
+                              </span>
+                              <ChevronDown className={`w-4 h-4 text-accent transition-transform duration-300 shrink-0 mt-1 ${navShowSubMenu ? 'rotate-180' : ''}`} />
+                            </button>
+                          ) : isMore ? (
+                            <button
+                              type="button"
+                              onClick={() => setNavShowMoreMenu(!navShowMoreMenu)}
+                              className="group flex items-center justify-between py-2.5 border-b border-slate-100 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer text-left w-full"
+                            >
+                              <div className="flex items-center gap-2">
+                                <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug ${
+                                  isMoreActive
+                                    ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
+                                    : 'text-slate-900 dark:text-slate-100'
+                                }`}>
+                                  {link.name}
+                                </span>
+                                {isMoreActive && (
+                                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className="text-[11px] font-semibold text-slate-400 group-hover:text-accent font-display transition-colors">
+                                  {link.items.length} items
+                                </span>
+                                <ChevronDown className={`w-4 h-4 text-accent transition-transform duration-300 ${navShowMoreMenu ? 'rotate-180' : ''}`} />
+                              </div>
+                            </button>
+                          ) : (
+                            <Link
+                              to={link.href}
+                              onClick={() => setIsNavDrawerOpen(false)}
+                              className="group flex items-start justify-between py-2.5 border-b border-slate-100 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer"
+                            >
+                              <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug pr-2 ${
+                                location.pathname === link.href 
+                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm' 
+                                  : 'text-slate-900 dark:text-slate-100'
+                              }`}>
+                                {link.name}
+                              </span>
+                              <span className="text-xs font-semibold text-accent/0 group-hover:text-accent/100 transform translate-x-[-10px] group-hover:translate-x-0 transition-all font-display shrink-0 mt-1">
+                                Explore →
+                              </span>
+                            </Link>
+                          )}
+
+                          {/* Hover / Click Interactive Small Window Popover for Facilities Management */}
+                          <AnimatePresence>
+                            {hasSubPages && navShowSubMenu && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -8, height: 0 }}
+                                animate={{ opacity: 1, y: 0, height: 'auto' }}
+                                exit={{ opacity: 0, y: -8, height: 0 }}
+                                transition={{ duration: 0.25 }}
+                                className="mt-2 mb-2 p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-accent/30 rounded-2xl shadow-xl backdrop-blur-md overflow-hidden space-y-2"
+                              >
+                                <span className="text-[10px] uppercase tracking-wider text-accent font-mono font-bold block px-1">
+                                  Facilities Management Modules
+                                </span>
+
+                                <div className="grid grid-cols-1 gap-2">
+                                  {link.subPages.map((sub) => {
+                                    const hasPages = Boolean(sub.pages);
+                                    return (
+                                      <div key={sub.title} className="rounded-xl border border-slate-200/80 dark:border-slate-700/50 bg-white dark:bg-slate-800/80 overflow-hidden">
+                                        
+                                        {/* Module Header Row */}
+                                        <div 
+                                          className="p-2.5 flex items-center justify-between hover:bg-accent/10 transition-colors cursor-pointer group/sub"
+                                          onMouseEnter={() => hasPages && setNavCmmsOpen(true)}
+                                          onClick={() => {
+                                            if (hasPages) {
+                                              setNavCmmsOpen(!navCmmsOpen);
+                                            } else {
+                                              setIsNavDrawerOpen(false);
+                                              setNavShowSubMenu(false);
+                                            }
+                                          }}
+                                        >
+                                          <Link
+                                            to={sub.href}
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              setIsNavDrawerOpen(false);
+                                              setNavShowSubMenu(false);
+                                            }}
+                                            className="flex-1"
+                                          >
+                                            <div className="text-xs font-extrabold text-slate-900 dark:text-white group-hover/sub:text-accent font-display flex items-center gap-1.5">
+                                              <span className="w-2 h-2 rounded-full bg-accent"></span>
+                                              {sub.title}
+                                            </div>
+                                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-sans block mt-0.5">
+                                              {sub.desc}
+                                            </span>
+                                          </Link>
+
+                                          {hasPages && (
+                                            <button 
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                setNavCmmsOpen(!navCmmsOpen);
+                                              }}
+                                              className="p-1 rounded-md text-accent hover:bg-accent/20 transition-all cursor-pointer ml-2 shrink-0"
+                                            >
+                                              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${navCmmsOpen ? 'rotate-180' : ''}`} />
+                                            </button>
+                                          )}
+                                        </div>
+
+                                        {/* Nested 3 Pages for A8 CMMS */}
+                                        {hasPages && navCmmsOpen && (
+                                          <div className="p-2 pt-1 border-t border-slate-200/50 dark:border-slate-700/40 bg-slate-50/70 dark:bg-slate-900/60 space-y-1.5">
+                                            <span className="text-[9px] uppercase font-mono font-bold text-slate-400 dark:text-slate-500 px-1">
+                                              A8 CMMS Sections (3 Pages)
+                                            </span>
+                                            {sub.pages.map((p, pIdx) => (
+                                              <Link
+                                                key={p.title}
+                                                to={p.href}
+                                                onClick={() => {
+                                                  setIsNavDrawerOpen(false);
+                                                  setNavShowSubMenu(false);
+                                                }}
+                                                className="p-2 rounded-lg bg-white dark:bg-slate-800 hover:bg-accent/15 dark:hover:bg-accent/25 border border-slate-200/60 dark:border-slate-700/40 hover:border-accent transition-all flex items-center justify-between group/page"
+                                              >
+                                                <div className="flex items-center gap-2">
+                                                  <span className="w-5 h-5 rounded-md bg-red-100 dark:bg-red-950/60 text-[#e30613] text-[10px] font-bold font-mono flex items-center justify-center shrink-0">
+                                                    0{pIdx + 1}
+                                                  </span>
+                                                  <div>
+                                                    <div className="text-[11px] font-bold text-slate-900 dark:text-white group-hover/page:text-[#e30613] font-display">
+                                                      {p.title}
+                                                    </div>
+                                                    <div className="text-[9px] text-slate-500 dark:text-slate-400 font-sans">
+                                                      {p.desc}
+                                                    </div>
+                                                  </div>
+                                                </div>
+                                                <span className="text-xs text-[#e30613] font-bold opacity-0 group-hover/page:opacity-100 transition-opacity">
+                                                  →
+                                                </span>
+                                              </Link>
+                                            ))}
+                                          </div>
+                                        )}
+
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+
+                          {/* Hover / Click Interactive Popover for More Menu */}
+                          <AnimatePresence>
+                            {isMore && navShowMoreMenu && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -8, height: 0 }}
+                                animate={{ opacity: 1, y: 0, height: 'auto' }}
+                                exit={{ opacity: 0, y: -8, height: 0 }}
+                                transition={{ duration: 0.25 }}
+                                className="mt-2 mb-2 p-2.5 sm:p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-accent/30 rounded-2xl shadow-xl backdrop-blur-md overflow-hidden space-y-1.5"
+                              >
+                                <div className="flex items-center justify-between px-2 pt-1 pb-0.5">
+                                  <span className="text-[10px] uppercase tracking-wider text-accent font-mono font-bold block">
+                                    More Corporate Pages
+                                  </span>
+                                  <span className="text-[9px] text-slate-400 font-mono">
+                                    Hover / Click to View
+                                  </span>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-1.5">
+                                  {link.items.map((subItem) => {
+                                    const isItemActive = location.pathname === subItem.href;
+                                    return (
+                                      <Link
+                                        key={subItem.name}
+                                        to={subItem.href}
+                                        onClick={() => {
+                                          setIsNavDrawerOpen(false);
+                                          setNavShowMoreMenu(false);
+                                        }}
+                                        className={`p-2.5 rounded-xl border transition-all flex items-center justify-between group/subitem ${
+                                          isItemActive
+                                            ? 'bg-accent/15 border-accent text-accent font-semibold'
+                                            : 'bg-white dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 hover:bg-accent/10 hover:border-accent/40 text-slate-900 dark:text-slate-100'
+                                        }`}
+                                      >
+                                        <div className="flex-1 pr-2">
+                                          <div className={`text-xs sm:text-sm font-bold font-display group-hover/subitem:text-accent transition-colors flex items-center gap-2 ${
+                                            isItemActive ? 'text-accent' : ''
+                                          }`}>
+                                            <span className={`w-1.5 h-1.5 rounded-full ${isItemActive ? 'bg-accent' : 'bg-accent/60 group-hover/subitem:bg-accent'} shrink-0`} />
+                                            <span>{subItem.name}</span>
+                                          </div>
+                                          {subItem.desc && (
+                                            <p className="text-[10px] text-slate-500 dark:text-slate-400 font-sans mt-0.5 pl-3.5 line-clamp-1">
+                                              {subItem.desc}
+                                            </p>
+                                          )}
+                                        </div>
+                                        <span className={`text-xs font-semibold text-accent transition-all shrink-0 ${
+                                          isItemActive ? 'opacity-100 translate-x-0' : 'opacity-0 group-hover/subitem:opacity-100 translate-x-[-4px] group-hover/subitem:translate-x-0'
+                                        }`}>
+                                          →
+                                        </span>
+                                      </Link>
+                                    );
+                                  })}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
                 </motion.div>
               </div>
 
-              <div className="mt-8 text-center text-[10px] text-slate-400 font-mono">
-                A8 &copy; {new Date().getFullYear()}
+              {/* Sidebar Footer */}
+              <div className="w-full border-t border-slate-200/60 dark:border-slate-800/60 pt-6 mt-8 flex flex-col gap-3 text-[11px] text-slate-400 relative z-10">
+                <p>© {new Date().getFullYear()} Aptiv8 IT Solutions. All rights reserved.</p>
+                <div className="flex flex-col gap-1">
+                  <span>Singapore Hub: 8 Burn Rd, Trivex</span>
+                  <a href="mailto:Admin@Aptiveight.com" className="hover:underline text-accent">Admin@Aptiveight.com</a>
+                </div>
               </div>
             </motion.div>
           </>

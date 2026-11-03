@@ -8,6 +8,7 @@ export default function Navbar({ theme, toggleTheme }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showSubMenu, setShowSubMenu] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
@@ -18,18 +19,28 @@ export default function Navbar({ theme, toggleTheme }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close drawer on route change
+  // Close drawer and popovers on route change
   useEffect(() => {
     setIsOpen(false);
+    setShowSubMenu(false);
+    setShowMoreMenu(false);
   }, [location]);
 
   const [cmmsOpen, setCmmsOpen] = useState(true);
 
+  const moreLinks = [
+    { name: 'Services Offered', href: '/services', desc: 'Enterprise IT, Cloud & Advisory Solutions' },
+    { name: 'Co-Developed Projects', href: '/projects', desc: 'Joint Venture Technology & Innovation Highlights' },
+    { name: 'Case Studies', href: '/case-studies', desc: 'Proven Client Digital Transformation Stories' },
+    { name: 'Industries We Serve', href: '/industries', desc: 'Customized Vertical-Specific Deployments' },
+    { name: 'Partners Ecosystem', href: '/partners', desc: 'Global Technology Alliances & Integrations' },
+    { name: 'Resources & Insights', href: '/resources', desc: 'Whitepapers, Industry Articles & Technical Guides' },
+  ];
+
   const navLinks = [
     { name: 'Home', href: '/' },
     { name: 'About Us', href: '/about' },
-    { name: 'Services Offered', href: '/services' },
-    { name: 'AI Products Suite', href: '/products' },
+    { name: 'AI Product Suite', href: '/products' },
     { 
       name: 'AI Powered Smart Integrated Facilities Management', 
       href: '/a8-cmms',
@@ -44,15 +55,16 @@ export default function Navbar({ theme, toggleTheme }) {
             { title: 'Page 3 — Integrated Solutions & FAQ', href: '/a8-cmms?page=3', desc: 'Integrated Solutions & Enterprise FAQ' },
           ]
         },
-        { title: 'Aptiv8 IOT', href: '/a8-iot', desc: 'IoT & Condition-Based Monitoring Platform' }
+        { title: 'A8 IOT', href: '/a8-iot', desc: 'IoT & Condition-Based Monitoring Platform' },
+        { title: 'A8 AI Development', href: '/a8-ai-development', desc: 'Frontier Industrial AI, PINNs & Agentic Swarms' }
       ]
     },
-    { name: 'Co-Developed Projects', href: '/projects' },
-    { name: 'Case Studies', href: '/case-studies' },
-    { name: 'Industries We Serve', href: '/industries' },
-    { name: 'Partners Ecosystem', href: '/partners' },
-    { name: 'Resources & Insights', href: '/resources' },
     { name: 'Book Consultation', href: '/contact' },
+    { 
+      name: 'More', 
+      isMore: true,
+      items: moreLinks 
+    },
     { name: 'Admin Console', href: '/admin' },
   ];
 
@@ -140,6 +152,9 @@ export default function Navbar({ theme, toggleTheme }) {
                 >
                   {navLinks.map((link) => {
                     const hasSubPages = Boolean(link.subPages);
+                    const isMore = Boolean(link.isMore);
+                    const isMoreActive = isMore && link.items?.some((item) => location.pathname === item.href);
+
                     return (
                       <motion.div
                         key={link.name}
@@ -148,12 +163,19 @@ export default function Navbar({ theme, toggleTheme }) {
                           show: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 120, damping: 14 } }
                         }}
                         className="relative group/item"
-                        onMouseEnter={() => hasSubPages && setShowSubMenu(true)}
-                        onMouseLeave={() => hasSubPages && setShowSubMenu(false)}
+                        onMouseEnter={() => {
+                          if (hasSubPages) setShowSubMenu(true);
+                          if (isMore) setShowMoreMenu(true);
+                        }}
+                        onMouseLeave={() => {
+                          if (hasSubPages) setShowSubMenu(false);
+                          if (isMore) setShowMoreMenu(false);
+                        }}
                       >
                         <div className="flex flex-col">
                           {hasSubPages ? (
                             <button
+                              type="button"
                               onClick={() => setShowSubMenu(!showSubMenu)}
                               className="group flex items-start justify-between py-2.5 border-b border-border-color/30 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer text-left w-full"
                             >
@@ -166,9 +188,35 @@ export default function Navbar({ theme, toggleTheme }) {
                               </span>
                               <ChevronDown className={`w-4 h-4 text-accent transition-transform duration-300 shrink-0 mt-1 ${showSubMenu ? 'rotate-180' : ''}`} />
                             </button>
+                          ) : isMore ? (
+                            <button
+                              type="button"
+                              onClick={() => setShowMoreMenu(!showMoreMenu)}
+                              className="group flex items-center justify-between py-2.5 border-b border-border-color/30 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer text-left w-full"
+                            >
+                              <div className="flex items-center gap-2">
+                                <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug ${
+                                  isMoreActive
+                                    ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
+                                    : 'text-text-primary dark:text-slate-100'
+                                }`}>
+                                  {link.name}
+                                </span>
+                                {isMoreActive && (
+                                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className="text-[11px] font-semibold text-text-secondary/70 group-hover:text-accent font-display transition-colors">
+                                  {link.items.length} items
+                                </span>
+                                <ChevronDown className={`w-4 h-4 text-accent transition-transform duration-300 ${showMoreMenu ? 'rotate-180' : ''}`} />
+                              </div>
+                            </button>
                           ) : (
                             <Link
                               to={link.href}
+                              onClick={() => setIsOpen(false)}
                               className="group flex items-start justify-between py-2.5 border-b border-border-color/30 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer"
                             >
                               <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug pr-2 ${
@@ -184,7 +232,7 @@ export default function Navbar({ theme, toggleTheme }) {
                             </Link>
                           )}
 
-                          {/* Hover / Click Interactive Small Window Popover for SubPages */}
+                          {/* Hover / Click Interactive Small Window Popover for Facilities Management */}
                           <AnimatePresence>
                             {hasSubPages && showSubMenu && (
                               <motion.div
@@ -286,6 +334,68 @@ export default function Navbar({ theme, toggleTheme }) {
                                         )}
 
                                       </div>
+                                    );
+                                  })}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+
+                          {/* Hover / Click Interactive Popover for More Menu */}
+                          <AnimatePresence>
+                            {isMore && showMoreMenu && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -8, height: 0 }}
+                                animate={{ opacity: 1, y: 0, height: 'auto' }}
+                                exit={{ opacity: 0, y: -8, height: 0 }}
+                                transition={{ duration: 0.25 }}
+                                className="mt-2 mb-2 p-2.5 sm:p-3 bg-bg-primary dark:bg-slate-900 border border-border-color dark:border-accent/30 rounded-2xl shadow-xl backdrop-blur-md overflow-hidden space-y-1.5"
+                              >
+                                <div className="flex items-center justify-between px-2 pt-1 pb-0.5">
+                                  <span className="text-[10px] uppercase tracking-wider text-accent font-mono font-bold block">
+                                    More Corporate Pages
+                                  </span>
+                                  <span className="text-[9px] text-text-secondary dark:text-slate-400 font-mono">
+                                    Hover / Click to View
+                                  </span>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-1.5">
+                                  {link.items.map((subItem) => {
+                                    const isItemActive = location.pathname === subItem.href;
+                                    return (
+                                      <Link
+                                        key={subItem.name}
+                                        to={subItem.href}
+                                        onClick={() => {
+                                          setIsOpen(false);
+                                          setShowMoreMenu(false);
+                                        }}
+                                        className={`p-2.5 rounded-xl border transition-all flex items-center justify-between group/subitem ${
+                                          isItemActive
+                                            ? 'bg-accent/15 border-accent text-accent font-semibold'
+                                            : 'bg-bg-secondary dark:bg-slate-800/80 border-border-color/50 dark:border-slate-700/50 hover:bg-accent/10 hover:border-accent/40 text-text-primary dark:text-slate-100'
+                                        }`}
+                                      >
+                                        <div className="flex-1 pr-2">
+                                          <div className={`text-xs sm:text-sm font-bold font-display group-hover/subitem:text-accent transition-colors flex items-center gap-2 ${
+                                            isItemActive ? 'text-accent' : ''
+                                          }`}>
+                                            <span className={`w-1.5 h-1.5 rounded-full ${isItemActive ? 'bg-accent' : 'bg-accent/60 group-hover/subitem:bg-accent'} shrink-0`} />
+                                            <span>{subItem.name}</span>
+                                          </div>
+                                          {subItem.desc && (
+                                            <p className="text-[10px] text-text-secondary dark:text-slate-400 font-sans mt-0.5 pl-3.5 line-clamp-1">
+                                              {subItem.desc}
+                                            </p>
+                                          )}
+                                        </div>
+                                        <span className={`text-xs font-semibold text-accent transition-all shrink-0 ${
+                                          isItemActive ? 'opacity-100 translate-x-0' : 'opacity-0 group-hover/subitem:opacity-100 translate-x-[-4px] group-hover/subitem:translate-x-0'
+                                        }`}>
+                                          →
+                                        </span>
+                                      </Link>
                                     );
                                   })}
                                 </div>

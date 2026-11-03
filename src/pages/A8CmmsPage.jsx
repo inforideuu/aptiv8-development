@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -10,22 +11,65 @@ import {
   CheckCircle, Users, BarChart2, Calendar, Settings, Sparkle, ChevronDown, HelpCircle, Rocket, Leaf
 } from 'lucide-react';
 import Reveal3D from '../components/Reveal3D';
+import A8CmmsLeadForm from '../components/A8CmmsLeadForm';
 
 export default function A8CmmsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialPage = parseInt(searchParams.get('page'), 10) || 1;
   const [activePage, setActivePageState] = React.useState(initialPage);
+  const [isLeadModalOpen, setIsLeadModalOpen] = React.useState(false);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
 
   React.useEffect(() => {
     const pageVal = parseInt(searchParams.get('page'), 10) || 1;
     setActivePageState(pageVal);
+    scrollToTop();
   }, [searchParams]);
+
+  React.useEffect(() => {
+    scrollToTop();
+  }, [activePage]);
 
   const setActivePage = (page) => {
     setActivePageState(page);
     setSearchParams({ page: page.toString() });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
   };
+
+  // Dynamic bottom offset so sticky button never overlaps footer
+  const [bottomOffset, setBottomOffset] = React.useState(24);
+
+  React.useEffect(() => {
+    const updatePosition = () => {
+      const footer = document.querySelector('footer');
+      if (!footer) return;
+
+      const footerRect = footer.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+
+      // If footer enters viewport, push button up so it rests above footer
+      if (footerRect.top < windowHeight) {
+        const overlap = windowHeight - footerRect.top;
+        setBottomOffset(overlap + 24);
+      } else {
+        setBottomOffset(24);
+      }
+    };
+
+    window.addEventListener('scroll', updatePosition, { passive: true });
+    window.addEventListener('resize', updatePosition, { passive: true });
+    updatePosition();
+
+    return () => {
+      window.removeEventListener('scroll', updatePosition);
+      window.removeEventListener('resize', updatePosition);
+    };
+  }, []);
   const [activeSolutionTab, setActiveSolutionTab] = React.useState('maintenance');
   const [openFaqIndex, setOpenFaqIndex] = React.useState(0);
 
@@ -625,8 +669,8 @@ export default function A8CmmsPage() {
               </div>
             </div>
 
-            {/* Pagination Controls at Bottom of Page 2 */}
-            <div className="pt-12 flex justify-center items-center gap-4">
+            {/* Pagination & Action Controls at Bottom of Page 2 */}
+            <div className="pt-12 flex flex-wrap justify-center items-center gap-4">
               <button
                 onClick={() => setActivePage(1)}
                 className="px-6 py-3 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all shadow-md cursor-pointer"
@@ -634,8 +678,15 @@ export default function A8CmmsPage() {
                 <span>← Page 1</span>
               </button>
               <button
+                onClick={() => setIsLeadModalOpen(true)}
+                className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#e30613] to-red-600 hover:from-[#c20510] hover:to-red-700 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-red-500/25 transition-all cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 text-amber-300" />
+                <span>Request 18-Module Specs & Demo</span>
+              </button>
+              <button
                 onClick={() => setActivePage(3)}
-                className="px-6 py-3 rounded-2xl bg-[#e30613] hover:bg-[#c20510] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-red-500/25 transition-all cursor-pointer"
+                className="px-6 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer"
               >
                 <span>Page 3 — Integrated Solutions & FAQ →</span>
               </button>
@@ -737,7 +788,11 @@ export default function A8CmmsPage() {
                                   </div>
                                 </div>
 
-                                <button className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e30613] hover:bg-[#c20510] text-white text-xs sm:text-sm font-bold shadow-lg hover:shadow-red-500/25 transition-all cursor-pointer">
+                                <button
+                                  type="button"
+                                  onClick={() => setIsLeadModalOpen(true)}
+                                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e30613] hover:bg-[#c20510] text-white text-xs sm:text-sm font-bold shadow-lg hover:shadow-red-500/25 transition-all cursor-pointer"
+                                >
                                   <span>Explore Solution</span>
                                   <ArrowRight className="w-4 h-4" />
                                 </button>
@@ -860,8 +915,8 @@ export default function A8CmmsPage() {
               </div>
             </div>
 
-            {/* Pagination Controls at Bottom of Page 3 */}
-            <div className="pt-12 flex justify-center items-center gap-4">
+            {/* Pagination & Action Controls at Bottom of Page 3 */}
+            <div className="pt-12 flex flex-wrap justify-center items-center gap-4">
               <button
                 onClick={() => setActivePage(2)}
                 className="px-6 py-3 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all shadow-md cursor-pointer"
@@ -869,8 +924,15 @@ export default function A8CmmsPage() {
                 <span>← Page 2 — Features & Capabilities</span>
               </button>
               <button
+                onClick={() => setIsLeadModalOpen(true)}
+                className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#e30613] to-red-600 hover:from-[#c20510] hover:to-red-700 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-red-500/25 transition-all cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 text-amber-300" />
+                <span>Request Compatibility & IoT Audit</span>
+              </button>
+              <button
                 onClick={() => setActivePage(1)}
-                className="px-6 py-3 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all shadow-md cursor-pointer"
+                className="px-6 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer"
               >
                 <span>Page 1 — Main Overview</span>
               </button>
@@ -918,13 +980,14 @@ export default function A8CmmsPage() {
 
                   <Reveal3D direction="up" delay={0.25}>
                     <div className="flex flex-wrap items-center gap-4 pt-1">
-                      <a
-                        href="/contact"
+                      <button
+                        type="button"
+                        onClick={() => setIsLeadModalOpen(true)}
                         className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#e30613] hover:bg-[#c00510] text-white font-bold text-sm tracking-wide shadow-lg shadow-red-500/25 hover:scale-105 transition-all cursor-pointer"
                       >
                         <span>Request for Free Trial</span>
                         <ArrowRight className="w-4 h-4" />
-                      </a>
+                      </button>
                       <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
                         <ShieldCheck className="w-4 h-4 text-slate-400" />
                         <span>No credit card required</span>
@@ -2376,63 +2439,35 @@ export default function A8CmmsPage() {
         </>
       )}
 
-      {/* FOOTER CTA (PREMIUM FLOATING CARD WITH HOVER EFFECT) */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-slate-50/60 dark:bg-bg-primary relative overflow-hidden">
-        <div className="max-w-6xl mx-auto">
-          <Reveal3D direction="up">
-            <motion.div
-              whileHover={{ y: -8, scale: 1.01 }}
-              transition={{ type: "spring", stiffness: 200, damping: 20 }}
-              className="relative rounded-3xl p-8 sm:p-14 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 text-white shadow-2xl border border-slate-800/80 overflow-hidden group cursor-default"
-            >
-              {/* Decorative Background Image Overlay */}
-              <div
-                className="absolute inset-0 bg-cover bg-center mix-blend-overlay opacity-20 pointer-events-none"
-                style={{ backgroundImage: `url('https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=2000&q=80')` }}
-              />
+      {/* Floating Lead Capture Pill Button that sticks till footer, but never overlays the footer */}
+      {typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed right-6 z-40 pointer-events-auto"
+          style={{
+            bottom: `${bottomOffset}px`,
+            transition: 'bottom 0.15s ease-out'
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setIsLeadModalOpen(true)}
+            className="flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-[#e30613] via-red-600 to-amber-600 hover:from-[#c20510] hover:to-amber-700 text-white font-extrabold text-xs uppercase tracking-wider shadow-2xl shadow-red-600/40 hover:scale-105 active:scale-95 transition-all cursor-pointer group"
+          >
+            <span className="w-2.5 h-2.5 rounded-full bg-white animate-ping" />
+            <span>Request CMMS Demo</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </button>
+        </div>,
+        document.body
+      )}
 
-              {/* Decorative Background Glow Shapes */}
-              <div className="absolute top-0 right-0 w-96 h-96 bg-[#e30613]/20 rounded-full blur-3xl group-hover:bg-[#e30613]/30 transition-all duration-700 pointer-events-none" />
-              <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-600/15 rounded-full blur-3xl group-hover:bg-blue-600/25 transition-all duration-700 pointer-events-none" />
-
-              {/* Subtle Grid Pattern Overlay */}
-              <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0d_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0d_1px,transparent_1px)] bg-[size:28px_28px] pointer-events-none" />
-
-              <div className="relative z-10 text-center max-w-3xl mx-auto space-y-8">
-
-                {/* Badge */}
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 text-[#e30613] text-xs font-mono font-bold uppercase tracking-widest shadow-inner">
-                  <span>🚀 Enterprise Solution</span>
-                </div>
-
-                {/* Headline */}
-                <h2 className="text-3xl sm:text-5xl font-black font-display tracking-tight leading-tight text-white group-hover:text-slate-100 transition-colors">
-                  Ready to Upgrade Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e30613] via-red-400 to-amber-400">Facility Management?</span>
-                </h2>
-
-                {/* Paragraph */}
-                <p className="text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed font-sans">
-                  Experience the power of A8 CMMS with integrated AI Fault Reporting, Voice AI Dispatch, Knowledge Base, and Automated Checklists.
-                </p>
-
-                {/* Interactive CTA Buttons */}
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-                  <a
-                    href="/contact"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-[#e30613] hover:bg-[#c00510] text-white font-extrabold text-sm tracking-wider uppercase transition-all duration-300 shadow-lg shadow-red-600/30 hover:shadow-red-600/50 hover:scale-105 active:scale-95 group/btn"
-                  >
-                    <span>Request Enterprise Demo</span>
-                    <ArrowRight className="w-4.5 h-4.5 group-hover/btn:translate-x-1.5 transition-transform" />
-                  </a>
-
-
-                </div>
-
-              </div>
-            </motion.div>
-          </Reveal3D>
-        </div>
-      </section>
+      {/* Quick Access Modal */}
+      <A8CmmsLeadForm
+        activePage={activePage}
+        isModal={true}
+        isOpen={isLeadModalOpen}
+        onClose={() => setIsLeadModalOpen(false)}
+      />
 
     </div>
   );

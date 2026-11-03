@@ -3,7 +3,7 @@ import os
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
-from .models import ConsultationBooking, CompanyOverview, TimelineEvent, MissionVision, StatCard, LeadershipMember, Service, Product, ProductShowcase, Project, CaseStudy, PartnerType, Resource
+from .models import ConsultationBooking, A8CmmsLead, CompanyOverview, TimelineEvent, MissionVision, StatCard, LeadershipMember, Service, Product, ProductShowcase, Project, CaseStudy, PartnerType, Resource
 
 @csrf_exempt
 def upload_file(request):
@@ -112,12 +112,62 @@ def book_consultation(request):
 
 
 @csrf_exempt
+@require_http_methods(["POST"])
+def submit_cmms_lead(request):
+    try:
+        data = json.loads(request.body)
+        name = data.get('name')
+        company = data.get('company')
+        email = data.get('email')
+        phone = data.get('phone', '')
+        facility_type = data.get('facility_type', '')
+        facility_size = data.get('facility_size', '')
+        inquiry_type = data.get('inquiry_type', 'Demo Request')
+        source_page = data.get('source_page', 'Page 1 — Main Overview')
+        details = data.get('details', '')
+
+        if not all([name, company, email]):
+            return JsonResponse({'error': 'Name, company, and email are required'}, status=400)
+
+        lead = A8CmmsLead.objects.create(
+            name=name,
+            company=company,
+            email=email,
+            phone=phone,
+            facility_type=facility_type,
+            facility_size=facility_size,
+            inquiry_type=inquiry_type,
+            source_page=source_page,
+            details=details
+        )
+
+        return JsonResponse({
+            'id': lead.id,
+            'message': 'A8 CMMS lead received successfully!'
+        }, status=201)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+@csrf_exempt
+@require_http_methods(["DELETE"])
+def delete_cmms_lead(request, id):
+    try:
+        A8CmmsLead.objects.filter(id=id).delete()
+        return JsonResponse({'message': 'Lead deleted successfully'})
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+@csrf_exempt
 @require_http_methods(["GET"])
 def get_admin_data(request):
     try:
         bookings = list(ConsultationBooking.objects.all().order_by('-created_at').values())
+        cmms_leads = list(A8CmmsLead.objects.all().order_by('-created_at').values())
         return JsonResponse({
             'bookings': bookings,
+            'cmms_leads': cmms_leads,
             'analyses': []
         })
     except Exception as e:
