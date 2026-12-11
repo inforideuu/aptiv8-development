@@ -40,19 +40,21 @@ export default function Navbar({ theme, toggleTheme }) {
   const navLinks = [
     { name: 'Home', href: '/' },
     { name: 'About Us', href: '/about' },
-    { name: 'AI Product Suite', href: '/products' },
-    { 
-      name: 'AI Powered Smart Integrated Facilities Management', 
+    { name: 'A8 Product Suite', href: '/products' },
+    {
+      name: 'AI Powered Smart Integrated Facilities Management',
       href: '/a8-cmms',
       subPages: [
-        { 
-          title: 'A8 CMMS', 
-          href: '/a8-cmms?page=1', 
+        {
+          title: 'A8 CMMS',
+          href: '/a8-cmms?page=1',
           desc: 'Computerized Maintenance Management System',
           pages: [
             { title: 'Page 1 — Main Overview', href: '/a8-cmms?page=1', desc: 'Basics, Mobile CMMS App & Strategic ROI' },
             { title: 'Page 2 — Features & Capabilities', href: '/a8-cmms?page=2', desc: '18 Enterprise CMMS Feature Modules' },
             { title: 'Page 3 — Integrated Solutions & FAQ', href: '/a8-cmms?page=3', desc: 'Integrated Solutions & Enterprise FAQ' },
+            { title: 'Page 4 — Maintenance & Workflows', href: '/a8-cmms?page=4', desc: 'Work Orders, PM Scheduling, Breakdown & Request Intake' },
+            { title: 'Page 5 — Asset Performance & Analytics', href: '/a8-cmms?page=5', desc: 'Asset Lifecycle, Health Monitoring, Reporting & Cost ROI' },
           ]
         },
         { title: 'A8 IOT', href: '/a8-iot', desc: 'IoT & Condition-Based Monitoring Platform' },
@@ -60,10 +62,10 @@ export default function Navbar({ theme, toggleTheme }) {
       ]
     },
     { name: 'Book Consultation', href: '/contact' },
-    { 
-      name: 'More', 
+    {
+      name: 'More',
       isMore: true,
-      items: moreLinks 
+      items: moreLinks
     },
     { name: 'Admin Console', href: '/admin' },
   ];
@@ -71,27 +73,26 @@ export default function Navbar({ theme, toggleTheme }) {
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled || isOpen
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled || isOpen
             ? 'bg-bg-secondary/90 backdrop-blur-md border-b border-border-color shadow-sm'
             : 'bg-transparent'
-        }`}
+          }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             {/* Brand Logo */}
             <Link to="/" className="flex items-center cursor-pointer">
-              <img 
-                src="/logo.png" 
-                alt="Aptiv8 IT Solutions" 
-                className="h-20 w-auto object-contain brightness-100 dark:brightness-110 transition-transform hover:scale-[1.02]" 
+              <img
+                src="/logo.png"
+                alt="Aptiv8 IT Solutions"
+                className="h-20 w-auto object-contain brightness-100 dark:brightness-110 transition-transform hover:scale-[1.02]"
               />
             </Link>
 
             {/* Menu trigger button & Theme Toggle */}
             <div className="flex items-center gap-4">
               <ThemeSwitcher theme={theme} toggleTheme={toggleTheme} />
-              
+
               <button
                 onClick={() => setIsOpen(!isOpen)}
                 className="flex items-center gap-2 px-4 py-2 rounded-full bg-accent text-white hover:bg-accent-hover font-display text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer z-50"
@@ -136,7 +137,7 @@ export default function Navbar({ theme, toggleTheme }) {
                 </span>
 
                 {/* Vertical List of Large Premium Links with staggered animation */}
-                <motion.div 
+                <motion.div
                   variants={{
                     hidden: {},
                     show: {
@@ -179,11 +180,10 @@ export default function Navbar({ theme, toggleTheme }) {
                               onClick={() => setShowSubMenu(!showSubMenu)}
                               className="group flex items-start justify-between py-2.5 border-b border-border-color/30 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer text-left w-full"
                             >
-                              <span className={`text-xs sm:text-sm md:text-base font-bold font-display group-hover:text-accent transition-colors leading-snug whitespace-nowrap overflow-hidden text-ellipsis ${
-                                location.pathname.startsWith('/a8-') 
-                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm' 
+                              <span className={`text-xs sm:text-sm md:text-base font-bold font-display group-hover:text-accent transition-colors leading-snug whitespace-nowrap overflow-hidden text-ellipsis ${location.pathname.startsWith('/a8-')
+                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
                                   : 'text-text-primary dark:text-slate-100'
-                              }`}>
+                                }`}>
                                 {link.name}
                               </span>
                               <ChevronDown className={`w-4 h-4 text-accent transition-transform duration-300 shrink-0 mt-1 ${showSubMenu ? 'rotate-180' : ''}`} />
@@ -195,11 +195,10 @@ export default function Navbar({ theme, toggleTheme }) {
                               className="group flex items-center justify-between py-2.5 border-b border-border-color/30 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer text-left w-full"
                             >
                               <div className="flex items-center gap-2">
-                                <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug ${
-                                  isMoreActive
+                                <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug ${isMoreActive
                                     ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
                                     : 'text-text-primary dark:text-slate-100'
-                                }`}>
+                                  }`}>
                                   {link.name}
                                 </span>
                                 {isMoreActive && (
@@ -219,11 +218,10 @@ export default function Navbar({ theme, toggleTheme }) {
                               onClick={() => setIsOpen(false)}
                               className="group flex items-start justify-between py-2.5 border-b border-border-color/30 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer"
                             >
-                              <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug pr-2 ${
-                                location.pathname === link.href 
-                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm' 
+                              <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug pr-2 ${location.pathname === link.href
+                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
                                   : 'text-text-primary dark:text-slate-100'
-                              }`}>
+                                }`}>
                                 {link.name}
                               </span>
                               <span className="text-xs font-semibold text-accent/0 group-hover:text-accent/100 transform translate-x-[-10px] group-hover:translate-x-0 transition-all font-display shrink-0 mt-1">
@@ -251,9 +249,9 @@ export default function Navbar({ theme, toggleTheme }) {
                                     const hasPages = Boolean(sub.pages);
                                     return (
                                       <div key={sub.title} className="rounded-xl border border-border-color dark:border-slate-700/50 bg-bg-secondary dark:bg-slate-800/80 overflow-hidden">
-                                        
+
                                         {/* Module Header Row */}
-                                        <div 
+                                        <div
                                           className="p-2.5 flex items-center justify-between hover:bg-accent/10 transition-colors cursor-pointer group/sub"
                                           onMouseEnter={() => hasPages && setCmmsOpen(true)}
                                           onClick={() => {
@@ -284,7 +282,7 @@ export default function Navbar({ theme, toggleTheme }) {
                                           </Link>
 
                                           {hasPages && (
-                                            <button 
+                                            <button
                                               onClick={(e) => {
                                                 e.stopPropagation();
                                                 setCmmsOpen(!cmmsOpen);
@@ -300,7 +298,7 @@ export default function Navbar({ theme, toggleTheme }) {
                                         {hasPages && cmmsOpen && (
                                           <div className="p-2 pt-1 border-t border-border-color/50 dark:border-slate-700/40 bg-white/50 dark:bg-slate-900/60 space-y-1.5">
                                             <span className="text-[9px] uppercase font-mono font-bold text-slate-400 dark:text-slate-500 px-1">
-                                              A8 CMMS Sections (3 Pages)
+                                              A8 CMMS Sections (5 Pages)
                                             </span>
                                             {sub.pages.map((p, pIdx) => (
                                               <Link
@@ -371,16 +369,14 @@ export default function Navbar({ theme, toggleTheme }) {
                                           setIsOpen(false);
                                           setShowMoreMenu(false);
                                         }}
-                                        className={`p-2.5 rounded-xl border transition-all flex items-center justify-between group/subitem ${
-                                          isItemActive
+                                        className={`p-2.5 rounded-xl border transition-all flex items-center justify-between group/subitem ${isItemActive
                                             ? 'bg-accent/15 border-accent text-accent font-semibold'
                                             : 'bg-bg-secondary dark:bg-slate-800/80 border-border-color/50 dark:border-slate-700/50 hover:bg-accent/10 hover:border-accent/40 text-text-primary dark:text-slate-100'
-                                        }`}
+                                          }`}
                                       >
                                         <div className="flex-1 pr-2">
-                                          <div className={`text-xs sm:text-sm font-bold font-display group-hover/subitem:text-accent transition-colors flex items-center gap-2 ${
-                                            isItemActive ? 'text-accent' : ''
-                                          }`}>
+                                          <div className={`text-xs sm:text-sm font-bold font-display group-hover/subitem:text-accent transition-colors flex items-center gap-2 ${isItemActive ? 'text-accent' : ''
+                                            }`}>
                                             <span className={`w-1.5 h-1.5 rounded-full ${isItemActive ? 'bg-accent' : 'bg-accent/60 group-hover/subitem:bg-accent'} shrink-0`} />
                                             <span>{subItem.name}</span>
                                           </div>
@@ -390,9 +386,8 @@ export default function Navbar({ theme, toggleTheme }) {
                                             </p>
                                           )}
                                         </div>
-                                        <span className={`text-xs font-semibold text-accent transition-all shrink-0 ${
-                                          isItemActive ? 'opacity-100 translate-x-0' : 'opacity-0 group-hover/subitem:opacity-100 translate-x-[-4px] group-hover/subitem:translate-x-0'
-                                        }`}>
+                                        <span className={`text-xs font-semibold text-accent transition-all shrink-0 ${isItemActive ? 'opacity-100 translate-x-0' : 'opacity-0 group-hover/subitem:opacity-100 translate-x-[-4px] group-hover/subitem:translate-x-0'
+                                          }`}>
                                           →
                                         </span>
                                       </Link>

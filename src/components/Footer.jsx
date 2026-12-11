@@ -8,7 +8,7 @@ export default function Footer() {
     <footer id="contact" className="bg-footer-bg dark:bg-slate-950 text-white border-t border-red-700/40 dark:border-slate-800/80 pt-16 pb-0 rounded-t-[48px] md:rounded-t-[64px] relative overflow-hidden">
       {/* Subtle overlay grid for tech feel */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.06),transparent_60%)] pointer-events-none" />
-      
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
           {/* Brand and Description */}
@@ -52,7 +52,7 @@ export default function Footer() {
               <li><a href="/about" className="hover:text-white transition-colors">About Us</a></li>
               <li><a href="/services" className="hover:text-white transition-colors">Services Offered</a></li>
               <li><a href="/projects" className="hover:text-white transition-colors">Co-Developed Projects</a></li>
-              <li><a href="/products" className="hover:text-white transition-colors">AI Products Suite</a></li>
+              <li><a href="/products" className="hover:text-white transition-colors">A8 Products Suite</a></li>
               <li><a href="/a8-cmms" className="hover:text-white transition-colors">A8 CMMS</a></li>
               <li><a href="/a8-iot" className="hover:text-white transition-colors">A8 IOT Platform</a></li>
               <li><a href="/a8-ai-development" className="hover:text-white transition-colors">A8 AI Development</a></li>
@@ -138,7 +138,7 @@ export default function Footer() {
                 <h4 className="text-xs font-bold uppercase tracking-wider text-white font-display mb-2">
                   Powered by
                 </h4>
-                <a href="https://zenelaitinfotech.com/" target='__blank'><img src="/zenelaitinfotech_logo.png" alt="zenelait infotech" style={{ height: '60px', borderRadius:'8px'}} /></a>
+                <a href="https://zenelaitinfotech.com/" target='__blank'><img src="/zenelaitinfotech_logo.png" alt="zenelait infotech" style={{ height: '60px', borderRadius: '8px' }} /></a>
               </div>
             </div>
           </div>

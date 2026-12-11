@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
+import {
   Calendar, Layers, Clock, Mail, Phone, Trash2, Plus, Save,
-  Sparkles, RefreshCw, BarChart3, Database, ShieldAlert, Award, 
+  Sparkles, RefreshCw, BarChart3, Database, ShieldAlert, Award,
   Lock, Eye, EyeOff, FileText, Users, Heart, Edit3, X, Play, Video,
   ChevronRight, ChevronDown, Network, User, Bell, Menu, Filter, LogOut,
   Building2, Download, ExternalLink, ShieldCheck, Volume2,
@@ -25,14 +25,14 @@ const moreLinks = [
 const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'About Us', href: '/about' },
-  { name: 'AI Product Suite', href: '/products' },
-  { 
-    name: 'AI Powered Smart Integrated Facilities Management', 
+  { name: 'A8 Product Suite', href: '/products' },
+  {
+    name: 'AI Powered Smart Integrated Facilities Management',
     href: '/a8-cmms',
     subPages: [
-      { 
-        title: 'A8 CMMS', 
-        href: '/a8-cmms?page=1', 
+      {
+        title: 'A8 CMMS',
+        href: '/a8-cmms?page=1',
         desc: 'Computerized Maintenance Management System',
         pages: [
           { title: 'Page 1 — Main Overview', href: '/a8-cmms?page=1', desc: 'Basics, Mobile CMMS App & Strategic ROI' },
@@ -45,10 +45,10 @@ const navLinks = [
     ]
   },
   { name: 'Book Consultation', href: '/contact' },
-  { 
-    name: 'More', 
+  {
+    name: 'More',
     isMore: true,
-    items: moreLinks 
+    items: moreLinks
   },
   { name: 'Admin Console', href: '/admin' },
 ];
@@ -63,7 +63,7 @@ const playNotificationSound = () => {
       ctx.resume();
     }
     const now = ctx.currentTime;
-    
+
     // Primary Tone: D5 -> A5
     const osc1 = ctx.createOscillator();
     const gain1 = ctx.createGain();
@@ -125,7 +125,7 @@ export default function AdminPage({ theme, toggleTheme }) {
           }
           dummy.close();
         }
-      } catch (e) {}
+      } catch (e) { }
       window.removeEventListener('click', unlockAudio);
       window.removeEventListener('keydown', unlockAudio);
     };
@@ -136,13 +136,13 @@ export default function AdminPage({ theme, toggleTheme }) {
       window.removeEventListener('keydown', unlockAudio);
     };
   }, []);
-  
+
   // Bell & Filter States
   const [notifications, setNotifications] = useState([]);
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
-  
+
   // CMS Content States
   const [overviews, setOverviews] = useState({
     overview: { title: '', paragraph_1: '', paragraph_2: '', paragraph_3: '' },
@@ -205,31 +205,31 @@ export default function AdminPage({ theme, toggleTheme }) {
   const resetForms = () => {
     setEditingEventId(null);
     setNewEvent({ year: '', title: '', description: '' });
-    
+
     setEditingStatId(null);
     setNewStat({ label: '', value: '' });
-    
+
     setEditingLeaderId(null);
     setNewLeader({ name: '', role: '', bio: '', icon_name: 'Briefcase' });
-    
+
     setEditingServiceId(null);
     setNewService({ service_id: '', title: '', badge: '', description: '', color: 'from-blue-500 to-cyan-500', image: '', highlights: '' });
-    
+
     setEditingProductId(null);
     setNewProduct({ product_id: '', title: '', category: 'Planning & Design', status: '', description: '', image: '' });
-    
+
     setEditingShowcaseId(null);
     setNewShowcase({ title: '', video: '', poster: '', category: '', description: '' });
-    
+
     setEditingProjectId(null);
     setNewProject({ project_id: '', title: '', category: 'Built Environment', status: '', description: '', client_industry: '', key_features: '', image: '' });
-    
+
     setEditingCaseStudyId(null);
     setNewCaseStudy({ case_id: '', industry: '', title: '', problem: '', solution: '', implementation: '', results: '', impact: '', before: '', after: '', image: 'planning', video_url: '' });
-    
+
     setEditingPartnerId(null);
     setNewPartner({ title: '', description: '', partners: '' });
-    
+
     setEditingResourceId(null);
     setNewResource({ resource_id: '', title: '', category: 'Articles', summary: '', image: 'sustainability', date: '', trending: false, featured: false, read_time: '' });
   };
@@ -284,7 +284,7 @@ export default function AdminPage({ theme, toggleTheme }) {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
+
   // Navigation tabs
   const [activeTab, setActiveTab] = useState('bookings'); // bookings | cms-editor
   const [cmsSubTab, setCmsSubTab] = useState('about'); // about | services | products | showcases | projects | casestudies | partners | resources
@@ -310,9 +310,9 @@ export default function AdminPage({ theme, toggleTheme }) {
         const adminData = await adminRes.json();
         const list = adminData.bookings || [];
         setBookings(list);
-        
+
         let serverLeads = adminData.cmms_leads || [];
-        
+
         // Clean up and synchronize offline backups without creating duplicates
         try {
           const localBackups = JSON.parse(localStorage.getItem('aptiv8_cmms_leads_backup') || '[]');
@@ -320,7 +320,7 @@ export default function AdminPage({ theme, toggleTheme }) {
             const serverEmails = new Set(serverLeads.map(l => (l.email || '').toLowerCase().trim()));
             const serverPhones = new Set(serverLeads.map(l => (l.phone || '').trim()));
             // Keep only local records that truly never reached the server
-            const unSynced = localBackups.filter(l => 
+            const unSynced = localBackups.filter(l =>
               (!l.email || !serverEmails.has(l.email.toLowerCase().trim())) &&
               (!l.phone || !serverPhones.has(l.phone.trim()))
             );
@@ -346,7 +346,7 @@ export default function AdminPage({ theme, toggleTheme }) {
           }
         }
         setCmmsLeads(deduplicatedLeads);
-        
+
         // Dynamically build notifications from BOTH cmms_leads and bookings
         const savedCleared = localStorage.getItem('clearedNotificationIds');
         const clearedIds = savedCleared ? JSON.parse(savedCleared) : [];
@@ -449,7 +449,7 @@ export default function AdminPage({ theme, toggleTheme }) {
           fetchData(true, true);
         }
       };
-    } catch (e) {}
+    } catch (e) { }
 
     // 3. Storage event fallback
     const handleStorageEvent = (e) => {
@@ -496,7 +496,7 @@ export default function AdminPage({ theme, toggleTheme }) {
     try {
       const existing = JSON.parse(localStorage.getItem('aptiv8_cmms_leads_backup') || '[]');
       localStorage.setItem('aptiv8_cmms_leads_backup', JSON.stringify(existing.filter(l => l.id !== id)));
-    } catch (e) {}
+    } catch (e) { }
   };
 
   const handleExportCmmsLeadsCsv = () => {
@@ -580,9 +580,9 @@ export default function AdminPage({ theme, toggleTheme }) {
       if (response.ok) {
         const saved = await response.json();
         if (editingEventId) {
-          setTimeline(prev => prev.map(item => item.id === editingEventId ? saved : item).sort((a,b) => a.year.localeCompare(b.year)));
+          setTimeline(prev => prev.map(item => item.id === editingEventId ? saved : item).sort((a, b) => a.year.localeCompare(b.year)));
         } else {
-          setTimeline(prev => [...prev, saved].sort((a,b) => a.year.localeCompare(b.year)));
+          setTimeline(prev => [...prev, saved].sort((a, b) => a.year.localeCompare(b.year)));
         }
         closeModal();
       }
@@ -858,13 +858,13 @@ export default function AdminPage({ theme, toggleTheme }) {
   // Render Login Page
   if (!isAuthenticated) {
     return (
-      <div 
+      <div
         className="min-h-screen flex items-center justify-center px-4 py-24 relative overflow-hidden bg-cover bg-center"
         style={{ backgroundImage: "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80')" }}
       >
         <div className="absolute inset-0 bg-slate-950/75 z-0 pointer-events-none" />
 
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 30, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ type: "spring", stiffness: 100, damping: 15 }}
@@ -883,7 +883,7 @@ export default function AdminPage({ theme, toggleTheme }) {
           <form onSubmit={handleLogin} className="space-y-6">
             <div>
               <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-700 mb-2">Username</label>
-              <input 
+              <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -896,7 +896,7 @@ export default function AdminPage({ theme, toggleTheme }) {
             <div>
               <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-700 mb-2">Password</label>
               <div className="relative">
-                <input 
+                <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -915,7 +915,7 @@ export default function AdminPage({ theme, toggleTheme }) {
             </div>
 
             {loginError && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="text-xs text-accent font-semibold bg-accent/5 p-3.5 rounded-xl border border-accent/20"
@@ -971,13 +971,13 @@ export default function AdminPage({ theme, toggleTheme }) {
 
   return (
     <div className="admin-panel admin-panel-bg min-h-screen text-slate-800 flex flex-col md:flex-row relative overflow-hidden pt-0">
-      
+
       {/* SIDEBAR NAVIGATION */}
       <aside className="w-full md:w-80 bg-gradient-to-b from-[#0e131f] via-[#080b12] to-black border-r border-[#1e293b]/50 p-6 flex flex-col justify-between shrink-0 z-10 shadow-xl relative overflow-hidden">
         {/* Ambient glow red graphics at top and bottom */}
         <div className="absolute top-0 left-0 w-full h-32 bg-[radial-gradient(circle_at_top_left,rgba(227,6,19,0.15),transparent_60%)] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-full h-32 bg-[radial-gradient(circle_at_bottom_left,rgba(227,6,19,0.12),transparent_60%)] pointer-events-none" />
-        
+
         <div className="flex flex-col gap-8 relative z-10">
           <div className="pb-6 border-b border-slate-800/40">
             {/* Logo and Subtitle */}
@@ -985,17 +985,17 @@ export default function AdminPage({ theme, toggleTheme }) {
               <img src="/logo.png" alt="Aptiv8 logo" className="h-10 w-max object-contain mb-1" />
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#e30613] font-bold block ml-1 font-mono">DIGITALISE IT</span>
             </div>
-            
+
             {/* Pulsing Command Console Badge */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111827]/80 border border-slate-800 text-[9px] font-semibold text-slate-300 uppercase font-mono tracking-wider shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse shrink-0" />
               APTIV8 COMMAND CONSOLE
             </div>
-            
+
             <h2 className="text-xl font-bold font-display text-white mt-5 leading-tight">Admin Dashboard</h2>
             <p className="text-[10px] text-slate-400 mt-1.5 flex items-center gap-1.5">
-              Live Database Synchronization 
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" /> 
+              Live Database Synchronization
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               <span className="text-emerald-500 font-bold">Live</span>
             </p>
           </div>
@@ -1004,11 +1004,10 @@ export default function AdminPage({ theme, toggleTheme }) {
           <nav className="flex flex-col gap-2.5">
             <button
               onClick={() => setActiveTab('cmms-leads')}
-              className={`flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all duration-300 cursor-pointer ${
-                activeTab === 'cmms-leads'
+              className={`flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all duration-300 cursor-pointer ${activeTab === 'cmms-leads'
                   ? 'bg-gradient-to-r from-[#e30613] to-red-600 text-white shadow-lg shadow-red-600/30'
                   : 'text-slate-400 hover:text-white hover:bg-white/5'
-              }`}
+                }`}
             >
               <div className="flex items-center gap-3">
                 <ShieldCheck className="h-5 w-5 shrink-0 text-red-400" />
@@ -1028,11 +1027,10 @@ export default function AdminPage({ theme, toggleTheme }) {
 
             <button
               onClick={() => setActiveTab('bookings')}
-              className={`flex items-center justify-between px-5 py-4 rounded-2xl text-sm font-semibold transition-all duration-300 cursor-pointer ${
-                activeTab === 'bookings'
+              className={`flex items-center justify-between px-5 py-4 rounded-2xl text-sm font-semibold transition-all duration-300 cursor-pointer ${activeTab === 'bookings'
                   ? 'bg-accent text-white shadow-lg shadow-accent/20'
                   : 'text-slate-400 hover:text-white hover:bg-white/5'
-              }`}
+                }`}
             >
               <div className="flex items-center gap-3.5">
                 <Calendar className="h-5 w-5 shrink-0" />
@@ -1043,11 +1041,10 @@ export default function AdminPage({ theme, toggleTheme }) {
 
             <button
               onClick={() => setActiveTab('cms-editor')}
-              className={`flex items-center justify-between px-5 py-4 rounded-2xl text-sm font-semibold transition-all duration-300 cursor-pointer ${
-                activeTab === 'cms-editor'
+              className={`flex items-center justify-between px-5 py-4 rounded-2xl text-sm font-semibold transition-all duration-300 cursor-pointer ${activeTab === 'cms-editor'
                   ? 'bg-accent text-white shadow-lg shadow-accent/20'
                   : 'text-slate-400 hover:text-white hover:bg-white/5'
-              }`}
+                }`}
             >
               <div className="flex items-center gap-3.5">
                 <Edit3 className="h-5 w-5 shrink-0" />
@@ -1065,7 +1062,7 @@ export default function AdminPage({ theme, toggleTheme }) {
               <path d="M0,30 L5,30 L5,20 L8,20 L8,30 L12,30 L12,15 L18,15 L18,30 L22,30 L22,10 L30,10 L30,30 L35,30 L35,5 L42,5 L42,30 L45,30 L45,18 L50,18 L50,30 L55,30 L55,12 L60,12 L60,30 L65,30 L65,8 L70,8 L70,30 L75,30 L75,15 L82,15 L82,30 L85,30 L85,5 L92,5 L92,30 L100,30 Z" />
             </svg>
           </div>
-          
+
           <button
             onClick={fetchData}
             className="flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl border border-slate-800 hover:border-accent bg-[#0e1626]/80 hover:bg-accent/5 font-semibold text-xs uppercase tracking-wider font-mono text-slate-300 hover:text-accent transition-all duration-300 cursor-pointer shadow-md"
@@ -1098,35 +1095,35 @@ export default function AdminPage({ theme, toggleTheme }) {
               <Menu className="h-4.5 w-4.5" />
             </button>
           </div>
-          
+
           <div className="flex items-center gap-4">
 
-            
+
             {/* Theme Toggle (Capsule shape) */}
-            <div 
-              onClick={toggleTheme} 
+            <div
+              onClick={toggleTheme}
               className="flex items-center justify-between bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-2 py-1 cursor-pointer transition-all w-16 h-8 relative"
             >
               <span className="text-xs">🌙</span>
               <span className="text-xs">☀️</span>
-              <motion.div 
+              <motion.div
                 className="w-6 h-6 rounded-full bg-white dark:bg-bg-secondary shadow-md flex items-center justify-center absolute"
                 layout
                 animate={{ left: theme === 'dark' ? 4 : 32 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               />
             </div>
-            
+
             {/* Notification Bell */}
             <div className="relative">
-              <button 
+              <button
                 onClick={() => {
                   const nextOpen = !showNotifDropdown;
                   setShowNotifDropdown(nextOpen);
                   if (nextOpen) {
                     playNotificationSound();
                   }
-                }} 
+                }}
                 className="p-2.5 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-bg-secondary text-slate-600 dark:text-slate-300 shadow-xs relative cursor-pointer hover:border-accent transition-colors"
                 title="View Notifications"
               >
@@ -1140,7 +1137,7 @@ export default function AdminPage({ theme, toggleTheme }) {
 
               <AnimatePresence>
                 {showNotifDropdown && (
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
@@ -1165,14 +1162,14 @@ export default function AdminPage({ theme, toggleTheme }) {
                         </button>
 
                         {notifications.length > 0 && (
-                          <button 
+                          <button
                             onClick={() => {
                               const savedCleared = localStorage.getItem('clearedNotificationIds');
                               const existingCleared = savedCleared ? JSON.parse(savedCleared) : [];
                               const newCleared = [...existingCleared, ...notifications.map(n => n.id)];
                               localStorage.setItem('clearedNotificationIds', JSON.stringify(newCleared));
                               setNotifications([]);
-                            }} 
+                            }}
                             className="text-[10px] text-accent hover:underline font-semibold cursor-pointer"
                           >
                             Clear All
@@ -1189,8 +1186,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                     ) : (
                       <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                         {notifications.map(n => (
-                          <div 
-                            key={n.id} 
+                          <div
+                            key={n.id}
                             onClick={() => {
                               if (n.tab) setActiveTab(n.tab);
                               setShowNotifDropdown(false);
@@ -1216,9 +1213,9 @@ export default function AdminPage({ theme, toggleTheme }) {
                 )}
               </AnimatePresence>
             </div>
-            
+
             {/* Menu Dropdown */}
-            <button 
+            <button
               onClick={() => setIsNavDrawerOpen(true)}
               className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent hover:bg-accent-hover text-white text-xs font-bold uppercase transition-colors shadow-sm cursor-pointer"
             >
@@ -1237,7 +1234,7 @@ export default function AdminPage({ theme, toggleTheme }) {
             </div>
           ) : (
             <AnimatePresence mode="wait">
-              
+
               {/* BOOKINGS VIEW */}
               {activeTab === 'bookings' && (
                 <motion.div
@@ -1263,22 +1260,21 @@ export default function AdminPage({ theme, toggleTheme }) {
                       <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Manage and view consultation requests seamlessly.</p>
                       <div className="w-16 h-1 bg-red-500 mt-4 rounded-full" />
                     </div>
-                    <button 
-                      onClick={() => setShowSearch(!showSearch)} 
-                      className={`p-3 rounded-xl border transition-all cursor-pointer relative z-10 ${
-                        showSearch 
-                          ? 'bg-accent/15 border-accent text-accent shadow-inner' 
+                    <button
+                      onClick={() => setShowSearch(!showSearch)}
+                      className={`p-3 rounded-xl border transition-all cursor-pointer relative z-10 ${showSearch
+                          ? 'bg-accent/15 border-accent text-accent shadow-inner'
                           : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-bg-secondary text-slate-600 dark:text-slate-300 shadow-xs hover:border-accent'
-                      }`}
+                        }`}
                     >
                       <Filter className="h-4.5 w-4.5" />
                     </button>
                   </div>
 
                   {showSearch && (
-                    <motion.div 
-                      initial={{ opacity: 0, height: 0 }} 
-                      animate={{ opacity: 1, height: 'auto' }} 
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
                       className="mb-6 relative z-10"
                     >
                       <input
@@ -1315,8 +1311,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                           </div>
                         ) : (
                           filteredBookings.map((booking) => (
-                            <div 
-                              key={booking.id} 
+                            <div
+                              key={booking.id}
                               className="w-full p-6 bg-white/95 dark:bg-bg-secondary/95 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-lg hover:shadow-xl transition-all duration-300 space-y-4 relative overflow-hidden"
                             >
                               {/* Top Bar of Card */}
@@ -1333,8 +1329,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                                   </span>
                                 </div>
 
-                                <button 
-                                  onClick={() => handleDeleteBooking(booking.id)} 
+                                <button
+                                  onClick={() => handleDeleteBooking(booking.id)}
                                   className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-red-600 hover:border-red-500/40 hover:bg-red-500/10 transition-all cursor-pointer"
                                   title="Delete booking"
                                 >
@@ -1549,22 +1545,20 @@ export default function AdminPage({ theme, toggleTheme }) {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={() => setLeadSourceFilter('all')}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          leadSourceFilter === 'all'
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${leadSourceFilter === 'all'
                             ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                        }`}
+                          }`}
                       >
                         All Leads ({cmmsLeads.length})
                       </button>
 
                       <button
                         onClick={() => setLeadSourceFilter('cmms')}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                          leadSourceFilter === 'cmms'
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${leadSourceFilter === 'cmms'
                             ? 'bg-[#e30613] text-white shadow-xs'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                        }`}
+                          }`}
                       >
                         <Sparkles className="w-3 h-3" />
                         <span>A8 CMMS ({cmmsLeads.filter(l => !((l.inquiry_type || '').toLowerCase().includes('iot') || (l.source_page || '').toLowerCase().includes('iot') || (l.inquiry_type || '').toLowerCase().includes('ai') || (l.source_page || '').toLowerCase().includes('ai'))).length})</span>
@@ -1572,11 +1566,10 @@ export default function AdminPage({ theme, toggleTheme }) {
 
                       <button
                         onClick={() => setLeadSourceFilter('iot')}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                          leadSourceFilter === 'iot'
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${leadSourceFilter === 'iot'
                             ? 'bg-cyan-600 text-white shadow-xs'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                        }`}
+                          }`}
                       >
                         <Cpu className="w-3 h-3" />
                         <span>A8 IoT ({cmmsLeads.filter(l => !((l.inquiry_type || '').toLowerCase().includes('ai') || (l.source_page || '').toLowerCase().includes('ai')) && ((l.inquiry_type || '').toLowerCase().includes('iot') || (l.source_page || '').toLowerCase().includes('iot'))).length})</span>
@@ -1584,11 +1577,10 @@ export default function AdminPage({ theme, toggleTheme }) {
 
                       <button
                         onClick={() => setLeadSourceFilter('ai')}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                          leadSourceFilter === 'ai'
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${leadSourceFilter === 'ai'
                             ? 'bg-violet-600 text-white shadow-xs'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                        }`}
+                          }`}
                       >
                         <Brain className="w-3 h-3" />
                         <span>A8 AI ({cmmsLeads.filter(l => (l.inquiry_type || '').toLowerCase().includes('ai') || (l.source_page || '').toLowerCase().includes('ai')).length})</span>
@@ -1651,13 +1643,12 @@ export default function AdminPage({ theme, toggleTheme }) {
                           return (
                             <div
                               key={lead.id}
-                              className={`w-full p-6 bg-white/95 dark:bg-bg-secondary/95 border rounded-3xl shadow-lg hover:shadow-xl transition-all duration-300 space-y-4 relative overflow-hidden ${
-                                isAi
+                              className={`w-full p-6 bg-white/95 dark:bg-bg-secondary/95 border rounded-3xl shadow-lg hover:shadow-xl transition-all duration-300 space-y-4 relative overflow-hidden ${isAi
                                   ? 'border-violet-500/30 hover:border-violet-500/60'
                                   : isIot
-                                  ? 'border-cyan-500/30 hover:border-cyan-500/60'
-                                  : 'border-slate-200/80 dark:border-slate-800 hover:border-red-500/40'
-                              }`}
+                                    ? 'border-cyan-500/30 hover:border-cyan-500/60'
+                                    : 'border-slate-200/80 dark:border-slate-800 hover:border-red-500/40'
+                                }`}
                             >
                               {/* Top Bar of Card */}
                               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
@@ -1779,16 +1770,15 @@ export default function AdminPage({ theme, toggleTheme }) {
                                       isAi
                                         ? `mailto:${lead.email}?subject=A8%20AI%20Engineering%20%26%20Architecture%20Consultation%20for%20${encodeURIComponent(lead.company)}&body=Hi%20${encodeURIComponent(lead.name)},%0D%0A%0D%0AThank%20you%20for%20requesting%20an%20A8%20AI%20Architecture%20Consultation%20for%20${encodeURIComponent(lead.company)}%20(${encodeURIComponent(lead.facility_type || 'Industrial AI')}).%0D%0A%0D%0ABest%20regards,%0D%0AAptiv8%20AI%20Solutions`
                                         : isIot
-                                        ? `mailto:${lead.email}?subject=A8%20IoT%20Demo%20%26%20Consultation%20for%20${encodeURIComponent(lead.company)}&body=Hi%20${encodeURIComponent(lead.name)},%0D%0A%0D%0AThank%20you%20for%20requesting%20an%20A8%20IoT%20Demo%20%26%20Consultation%20for%20${encodeURIComponent(lead.company)}%20(${encodeURIComponent(lead.facility_type || 'Smart Facilities')}).%0D%0A%0D%0ABest%20regards,%0D%0AAptiv8%20Solutions`
-                                        : `mailto:${lead.email}?subject=A8%20CMMS%20Consultation%20for%20${encodeURIComponent(lead.company)}&body=Hi%20${encodeURIComponent(lead.name)},%0D%0A%0D%0AThank%20you%20for%20your%20inquiry%20regarding%20A8%20CMMS.%0D%0A%0D%0ABest%20regards,%0D%0AAptiv8%20Solutions`
+                                          ? `mailto:${lead.email}?subject=A8%20IoT%20Demo%20%26%20Consultation%20for%20${encodeURIComponent(lead.company)}&body=Hi%20${encodeURIComponent(lead.name)},%0D%0A%0D%0AThank%20you%20for%20requesting%20an%20A8%20IoT%20Demo%20%26%20Consultation%20for%20${encodeURIComponent(lead.company)}%20(${encodeURIComponent(lead.facility_type || 'Smart Facilities')}).%0D%0A%0D%0ABest%20regards,%0D%0AAptiv8%20Solutions`
+                                          : `mailto:${lead.email}?subject=A8%20CMMS%20Consultation%20for%20${encodeURIComponent(lead.company)}&body=Hi%20${encodeURIComponent(lead.name)},%0D%0A%0D%0AThank%20you%20for%20your%20inquiry%20regarding%20A8%20CMMS.%0D%0A%0D%0ABest%20regards,%0D%0AAptiv8%20Solutions`
                                     }
-                                    className={`px-4 py-2 rounded-xl text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs ${
-                                      isAi
+                                    className={`px-4 py-2 rounded-xl text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs ${isAi
                                         ? 'bg-violet-600 hover:bg-violet-700'
                                         : isIot
-                                        ? 'bg-cyan-600 hover:bg-cyan-700'
-                                        : 'bg-[#e30613] hover:bg-[#c20510]'
-                                    }`}
+                                          ? 'bg-cyan-600 hover:bg-cyan-700'
+                                          : 'bg-[#e30613] hover:bg-[#c20510]'
+                                      }`}
                                   >
                                     <Mail className="w-3.5 h-3.5" />
                                     <span>{isAi ? 'Email AI Lead' : isIot ? 'Email IoT Lead' : 'Email CMMS Lead'}</span>
@@ -1815,423 +1805,422 @@ export default function AdminPage({ theme, toggleTheme }) {
                 </motion.div>
               )}
 
-            {/* UNIFIED CMS EDITOR */}
-            {activeTab === 'cms-editor' && (
-              <motion.div
-                key="cms-editor"
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                className="space-y-8"
-              >
-                {/* CMS Page Sub-navigation */}
-                <div className="border-b border-slate-200 pb-4 flex flex-wrap gap-2.5">
-                  {[
-                    { id: 'about', label: 'About Us' },
-                    { id: 'services', label: 'Services' },
-                    { id: 'products', label: 'Products' },
-                    { id: 'showcases', label: 'Showcases' },
-                    { id: 'projects', label: 'Projects' },
-                    { id: 'casestudies', label: 'Case Studies' },
-                    { id: 'partners', label: 'Partners' },
-                    { id: 'resources', label: 'Resources' }
-                  ].map(tab => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setCmsSubTab(tab.id)}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all duration-300 cursor-pointer ${
-                        cmsSubTab === tab.id
-                          ? 'bg-accent text-white shadow-md'
-                          : 'bg-white border border-slate-200 text-slate-600 hover:border-accent hover:text-accent'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
+              {/* UNIFIED CMS EDITOR */}
+              {activeTab === 'cms-editor' && (
+                <motion.div
+                  key="cms-editor"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  className="space-y-8"
+                >
+                  {/* CMS Page Sub-navigation */}
+                  <div className="border-b border-slate-200 pb-4 flex flex-wrap gap-2.5">
+                    {[
+                      { id: 'about', label: 'About Us' },
+                      { id: 'services', label: 'Services' },
+                      { id: 'products', label: 'Products' },
+                      { id: 'showcases', label: 'Showcases' },
+                      { id: 'projects', label: 'Projects' },
+                      { id: 'casestudies', label: 'Case Studies' },
+                      { id: 'partners', label: 'Partners' },
+                      { id: 'resources', label: 'Resources' }
+                    ].map(tab => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setCmsSubTab(tab.id)}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all duration-300 cursor-pointer ${cmsSubTab === tab.id
+                            ? 'bg-accent text-white shadow-md'
+                            : 'bg-white border border-slate-200 text-slate-600 hover:border-accent hover:text-accent'
+                          }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
 
-                {/* --- ABOUT US SUB-EDITOR --- */}
-                {cmsSubTab === 'about' && (
-                  <div className="space-y-12">
-                    {/* 1. COMPANY OVERVIEW */}
-                    <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-8">
-                      <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-                        <FileText className="h-5 w-5 text-accent" /> Company Overview Section
-                      </h4>
-                      {['overview', 'challenges', 'adaptability'].map((key) => (
-                        <div key={key} className="p-6 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
-                          <span className="text-xs font-mono font-bold text-accent uppercase">{key} Block</span>
-                          <div className="grid grid-cols-1 gap-4">
-                            <input
-                              type="text"
-                              value={overviews[key]?.title || ''}
-                              onChange={(e) => setOverviews(prev => ({
-                                ...prev,
-                                [key]: { ...prev[key], title: e.target.value }
-                              }))}
-                              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
-                              placeholder="Block Title"
-                            />
-                            <textarea
-                              value={overviews[key]?.paragraph_1 || ''}
-                              onChange={(e) => setOverviews(prev => ({
-                                ...prev,
-                                [key]: { ...prev[key], paragraph_1: e.target.value }
-                              }))}
-                              className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm"
-                              placeholder="Bullet point / Detail 1"
-                              rows="2"
-                            />
-                            <textarea
-                              value={overviews[key]?.paragraph_2 || ''}
-                              onChange={(e) => setOverviews(prev => ({
-                                ...prev,
-                                [key]: { ...prev[key], paragraph_2: e.target.value }
-                              }))}
-                              className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm"
-                              placeholder="Bullet point / Detail 2"
-                              rows="2"
-                            />
-                            <textarea
-                              value={overviews[key]?.paragraph_3 || ''}
-                              onChange={(e) => setOverviews(prev => ({
-                                ...prev,
-                                [key]: { ...prev[key], paragraph_3: e.target.value }
-                              }))}
-                              className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm"
-                              placeholder="Bullet point / Detail 3"
-                              rows="2"
-                            />
+                  {/* --- ABOUT US SUB-EDITOR --- */}
+                  {cmsSubTab === 'about' && (
+                    <div className="space-y-12">
+                      {/* 1. COMPANY OVERVIEW */}
+                      <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-8">
+                        <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                          <FileText className="h-5 w-5 text-accent" /> Company Overview Section
+                        </h4>
+                        {['overview', 'challenges', 'adaptability'].map((key) => (
+                          <div key={key} className="p-6 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
+                            <span className="text-xs font-mono font-bold text-accent uppercase">{key} Block</span>
+                            <div className="grid grid-cols-1 gap-4">
+                              <input
+                                type="text"
+                                value={overviews[key]?.title || ''}
+                                onChange={(e) => setOverviews(prev => ({
+                                  ...prev,
+                                  [key]: { ...prev[key], title: e.target.value }
+                                }))}
+                                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+                                placeholder="Block Title"
+                              />
+                              <textarea
+                                value={overviews[key]?.paragraph_1 || ''}
+                                onChange={(e) => setOverviews(prev => ({
+                                  ...prev,
+                                  [key]: { ...prev[key], paragraph_1: e.target.value }
+                                }))}
+                                className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm"
+                                placeholder="Bullet point / Detail 1"
+                                rows="2"
+                              />
+                              <textarea
+                                value={overviews[key]?.paragraph_2 || ''}
+                                onChange={(e) => setOverviews(prev => ({
+                                  ...prev,
+                                  [key]: { ...prev[key], paragraph_2: e.target.value }
+                                }))}
+                                className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm"
+                                placeholder="Bullet point / Detail 2"
+                                rows="2"
+                              />
+                              <textarea
+                                value={overviews[key]?.paragraph_3 || ''}
+                                onChange={(e) => setOverviews(prev => ({
+                                  ...prev,
+                                  [key]: { ...prev[key], paragraph_3: e.target.value }
+                                }))}
+                                className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm"
+                                placeholder="Bullet point / Detail 3"
+                                rows="2"
+                              />
+                            </div>
+                            <button
+                              onClick={() => handleSaveOverview(key)}
+                              className="px-4 py-2 bg-accent text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Save className="h-4 w-4" /> Save {key} block
+                            </button>
                           </div>
+                        ))}
+                      </div>
+
+                      {/* 2. COMPANY HISTORY TIMELINE */}
+                      <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
+                        <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
+                          <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <Clock className="h-5 w-5 text-accent" /> Company History Timeline
+                          </h4>
                           <button
-                            onClick={() => handleSaveOverview(key)}
-                            className="px-4 py-2 bg-accent text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer"
+                            onClick={() => { resetForms(); openModal('timeline'); }}
+                            className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
                           >
-                            <Save className="h-4 w-4" /> Save {key} block
+                            <Plus className="h-4 w-4" /> Add Event
                           </button>
                         </div>
-                      ))}
-                    </div>
+                        <div className="space-y-3">
+                          {timeline.map(event => (
+                            <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={event.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center">
+                              <div>
+                                <span className="font-mono font-bold text-accent mr-3">[{event.year}]</span>
+                                <strong className="text-slate-900">{event.title}</strong>
+                                <p className="text-xs text-slate-500 mt-1">{event.description}</p>
+                              </div>
+                              <div className="flex gap-2">
+                                <button onClick={() => { setEditingEventId(event.id); setNewEvent({ year: event.year, title: event.title, description: event.description }); openModal('timeline'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs">
+                                  <Edit3 className="h-4 w-4" /> Edit
+                                </button>
+                                <button onClick={() => handleDeleteTimeline(event.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer">
+                                  <Trash2 className="h-4.5 w-4.5" />
+                                </button>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </div>
+                      </div>
 
-                    {/* 2. COMPANY HISTORY TIMELINE */}
+                      {/* 3. MISSION & VISION */}
+                      <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
+                        <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                          <Heart className="h-5 w-5 text-accent" /> Mission & Vision Statement
+                        </h4>
+                        <form onSubmit={handleSaveMissionVision} className="space-y-4">
+                          <textarea value={missionVision.vision_text} onChange={(e) => setMissionVision(prev => ({ ...prev, vision_text: e.target.value }))} className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm" rows="2" placeholder="Vision Statement" required />
+                          <textarea value={missionVision.mission_text} onChange={(e) => setMissionVision(prev => ({ ...prev, mission_text: e.target.value }))} className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm" rows="2" placeholder="Mission Statement" required />
+                          <button type="submit" className="px-6 py-3 bg-accent text-white font-semibold rounded-xl text-xs uppercase flex items-center gap-1.5 cursor-pointer">
+                            <Save className="h-4.5 w-4.5" /> Save Statements
+                          </button>
+                        </form>
+                      </div>
+
+                      {/* 4. STATISTICS CARDS */}
+                      <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
+                        <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
+                          <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <BarChart3 className="h-5 w-5 text-accent" /> Statistics counters
+                          </h4>
+                          <button
+                            onClick={() => { resetForms(); openModal('stat'); }}
+                            className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                          >
+                            <Plus className="h-4 w-4" /> Add Stat
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          {stats.map(stat => (
+                            <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={stat.id} className="p-5 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-sm">
+                              <div>
+                                <span className="text-2xl font-bold text-accent block">{stat.value}</span>
+                                <span className="text-xs text-slate-500 uppercase font-semibold">{stat.label}</span>
+                              </div>
+                              <div className="flex gap-2">
+                                <button onClick={() => { setEditingStatId(stat.id); setNewStat({ label: stat.label, value: stat.value }); openModal('stat'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer text-xs">Edit</button>
+                                <button onClick={() => handleDeleteStat(stat.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 5. LEADERSHIP TEAM */}
+                      <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
+                        <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
+                          <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <Users className="h-5 w-5 text-accent" /> Leadership Board Editor
+                          </h4>
+                          <button
+                            onClick={() => { resetForms(); openModal('leader'); }}
+                            className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                          >
+                            <Plus className="h-4 w-4" /> Add Member
+                          </button>
+                        </div>
+                        <div className="space-y-3">
+                          {leadership.map(member => (
+                            <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={member.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
+                              <div>
+                                <strong className="text-slate-900">{member.name}</strong>
+                                <span className="text-[10px] text-accent uppercase ml-3 font-semibold">({member.role})</span>
+                                <p className="text-xs text-slate-500 mt-1">{member.bio}</p>
+                              </div>
+                              <div className="flex gap-2">
+                                <button onClick={() => { setEditingLeaderId(member.id); setNewLeader({ name: member.name, role: member.role, bio: member.bio, icon_name: member.icon_name }); openModal('leader'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs">Edit</button>
+                                <button onClick={() => handleDeleteLeader(member.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+
+
+                  {/* --- SERVICES SUB-EDITOR --- */}
+                  {cmsSubTab === 'services' && (
                     <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
                       <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
-                        <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                          <Clock className="h-5 w-5 text-accent" /> Company History Timeline
-                        </h4>
+                        <h4 className="text-lg font-bold text-slate-900">Services Offered</h4>
                         <button
-                          onClick={() => { resetForms(); openModal('timeline'); }}
+                          onClick={() => { resetForms(); openModal('service'); }}
                           className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
                         >
-                          <Plus className="h-4 w-4" /> Add Event
+                          <Plus className="h-4 w-4" /> Add Service
                         </button>
                       </div>
                       <div className="space-y-3">
-                        {timeline.map(event => (
-                          <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={event.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center">
+                        {services.map(srv => (
+                          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={srv.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
                             <div>
-                              <span className="font-mono font-bold text-accent mr-3">[{event.year}]</span>
-                              <strong className="text-slate-900">{event.title}</strong>
-                              <p className="text-xs text-slate-500 mt-1">{event.description}</p>
+                              <strong className="text-slate-900">{srv.title}</strong>
+                              <span className="text-xs text-accent uppercase font-semibold ml-2">({srv.badge})</span>
                             </div>
                             <div className="flex gap-2">
-                              <button onClick={() => { setEditingEventId(event.id); setNewEvent({ year: event.year, title: event.title, description: event.description }); openModal('timeline'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs">
-                                <Edit3 className="h-4 w-4" /> Edit
-                              </button>
-                              <button onClick={() => handleDeleteTimeline(event.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer">
-                                <Trash2 className="h-4.5 w-4.5" />
-                              </button>
+                              <button onClick={() => { setEditingServiceId(srv.id); setNewService({ ...srv, highlights: Array.isArray(srv.highlights) ? srv.highlights.join(',') : srv.highlights }); openModal('service'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
+                              <button onClick={() => handleDeleteService(srv.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
                             </div>
                           </motion.div>
                         ))}
                       </div>
                     </div>
+                  )}
 
-                    {/* 3. MISSION & VISION */}
-                    <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
-                      <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-                        <Heart className="h-5 w-5 text-accent" /> Mission & Vision Statement
-                      </h4>
-                      <form onSubmit={handleSaveMissionVision} className="space-y-4">
-                        <textarea value={missionVision.vision_text} onChange={(e) => setMissionVision(prev => ({ ...prev, vision_text: e.target.value }))} className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm" rows="2" placeholder="Vision Statement" required />
-                        <textarea value={missionVision.mission_text} onChange={(e) => setMissionVision(prev => ({ ...prev, mission_text: e.target.value }))} className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm" rows="2" placeholder="Mission Statement" required />
-                        <button type="submit" className="px-6 py-3 bg-accent text-white font-semibold rounded-xl text-xs uppercase flex items-center gap-1.5 cursor-pointer">
-                          <Save className="h-4.5 w-4.5" /> Save Statements
-                        </button>
-                      </form>
-                    </div>
-
-                    {/* 4. STATISTICS CARDS */}
+                  {/* --- PRODUCTS SUB-EDITOR --- */}
+                  {cmsSubTab === 'products' && (
                     <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
                       <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
-                        <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                          <BarChart3 className="h-5 w-5 text-accent" /> Statistics counters
-                        </h4>
+                        <h4 className="text-lg font-bold text-slate-900">Products List</h4>
                         <button
-                          onClick={() => { resetForms(); openModal('stat'); }}
+                          onClick={() => { resetForms(); openModal('product'); }}
                           className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
                         >
-                          <Plus className="h-4 w-4" /> Add Stat
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        {stats.map(stat => (
-                          <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={stat.id} className="p-5 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-sm">
-                            <div>
-                              <span className="text-2xl font-bold text-accent block">{stat.value}</span>
-                              <span className="text-xs text-slate-500 uppercase font-semibold">{stat.label}</span>
-                            </div>
-                            <div className="flex gap-2">
-                              <button onClick={() => { setEditingStatId(stat.id); setNewStat({ label: stat.label, value: stat.value }); openModal('stat'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer text-xs">Edit</button>
-                              <button onClick={() => handleDeleteStat(stat.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
-                            </div>
-                          </motion.div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* 5. LEADERSHIP TEAM */}
-                    <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
-                      <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
-                        <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                          <Users className="h-5 w-5 text-accent" /> Leadership Board Editor
-                        </h4>
-                        <button
-                          onClick={() => { resetForms(); openModal('leader'); }}
-                          className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
-                        >
-                          <Plus className="h-4 w-4" /> Add Member
+                          <Plus className="h-4 w-4" /> Add Product
                         </button>
                       </div>
                       <div className="space-y-3">
-                        {leadership.map(member => (
-                          <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={member.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
+                        {mergedProducts.map(prod => (
+                          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={prod.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
                             <div>
-                              <strong className="text-slate-900">{member.name}</strong>
-                              <span className="text-[10px] text-accent uppercase ml-3 font-semibold">({member.role})</span>
-                              <p className="text-xs text-slate-500 mt-1">{member.bio}</p>
+                              <strong className="text-slate-900">{prod.title}</strong>
+                              <span className="text-xs text-slate-500 font-mono ml-2">[{prod.category}]</span>
                             </div>
                             <div className="flex gap-2">
-                              <button onClick={() => { setEditingLeaderId(member.id); setNewLeader({ name: member.name, role: member.role, bio: member.bio, icon_name: member.icon_name }); openModal('leader'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs">Edit</button>
-                              <button onClick={() => handleDeleteLeader(member.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
+                              <button onClick={() => { setEditingProductId(prod.id); setNewProduct(prod); openModal('product'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
+                              <button onClick={() => handleDeleteProduct(prod.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
                             </div>
                           </motion.div>
                         ))}
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
+                  {/* --- SHOWCASES SUB-EDITOR --- */}
+                  {cmsSubTab === 'showcases' && (
+                    <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
+                      <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
+                        <h4 className="text-lg font-bold text-slate-900">AI Solutions for other Sectors</h4>
+                        <button
+                          onClick={() => { resetForms(); openModal('showcase'); }}
+                          className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                        >
+                          <Plus className="h-4 w-4" /> Add Showcase
+                        </button>
+                      </div>
+                      <div className="space-y-3">
+                        {mergedShowcases.map(sh => (
+                          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={sh.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
+                            <div>
+                              <strong className="text-slate-900">{sh.title}</strong>
+                              <span className="text-xs text-accent font-semibold ml-2">({sh.category})</span>
+                            </div>
+                            <div className="flex gap-2">
+                              <button onClick={() => { setEditingShowcaseId(sh.id); setNewShowcase(sh); openModal('showcase'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
+                              <button onClick={() => handleDeleteShowcase(sh.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
+                  {/* --- PROJECTS SUB-EDITOR --- */}
+                  {cmsSubTab === 'projects' && (
+                    <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
+                      <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
+                        <h4 className="text-lg font-bold text-slate-900">Projects List</h4>
+                        <button
+                          onClick={() => { resetForms(); openModal('project'); }}
+                          className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                        >
+                          <Plus className="h-4 w-4" /> Add Project
+                        </button>
+                      </div>
+                      <div className="space-y-3">
+                        {mergedProjects.map(pj => (
+                          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={pj.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
+                            <div>
+                              <strong className="text-slate-900">{pj.title}</strong>
+                              <span className="text-xs text-slate-500 font-mono ml-2">[{pj.category}]</span>
+                            </div>
+                            <div className="flex gap-2">
+                              <button onClick={() => { setEditingProjectId(pj.id); setNewProject(pj); openModal('project'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
+                              <button onClick={() => handleDeleteProject(pj.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-                {/* --- SERVICES SUB-EDITOR --- */}
-                {cmsSubTab === 'services' && (
-                  <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
-                    <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
-                      <h4 className="text-lg font-bold text-slate-900">Services Offered</h4>
-                      <button
-                        onClick={() => { resetForms(); openModal('service'); }}
-                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
-                      >
-                        <Plus className="h-4 w-4" /> Add Service
-                      </button>
+                  {/* --- CASE STUDIES SUB-EDITOR --- */}
+                  {cmsSubTab === 'casestudies' && (
+                    <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
+                      <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
+                        <h4 className="text-lg font-bold text-slate-900">Case Studies List</h4>
+                        <button
+                          onClick={() => { resetForms(); openModal('casestudy'); }}
+                          className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                        >
+                          <Plus className="h-4 w-4" /> Add Case Study
+                        </button>
+                      </div>
+                      <div className="space-y-3">
+                        {caseStudies.map(cs => (
+                          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={cs.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
+                            <div>
+                              <strong className="text-slate-900">{cs.title}</strong>
+                              <span className="text-xs text-slate-500 font-mono ml-2">[{cs.industry}]</span>
+                            </div>
+                            <div className="flex gap-2">
+                              <button onClick={() => { setEditingCaseStudyId(cs.id); setNewCaseStudy(cs); openModal('casestudy'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
+                              <button onClick={() => handleDeleteCaseStudy(cs.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4.5 w-4.5" /></button>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
                     </div>
-                    <div className="space-y-3">
-                      {services.map(srv => (
-                        <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={srv.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
-                          <div>
-                            <strong className="text-slate-900">{srv.title}</strong>
-                            <span className="text-xs text-accent uppercase font-semibold ml-2">({srv.badge})</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <button onClick={() => { setEditingServiceId(srv.id); setNewService({ ...srv, highlights: Array.isArray(srv.highlights) ? srv.highlights.join(',') : srv.highlights }); openModal('service'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
-                            <button onClick={() => handleDeleteService(srv.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                  )}
 
-                {/* --- PRODUCTS SUB-EDITOR --- */}
-                {cmsSubTab === 'products' && (
-                  <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
-                    <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
-                      <h4 className="text-lg font-bold text-slate-900">Products List</h4>
-                      <button
-                        onClick={() => { resetForms(); openModal('product'); }}
-                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
-                      >
-                        <Plus className="h-4 w-4" /> Add Product
-                      </button>
+                  {/* --- PARTNERS SUB-EDITOR --- */}
+                  {cmsSubTab === 'partners' && (
+                    <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
+                      <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
+                        <h4 className="text-lg font-bold text-slate-900">Partners & Alliances</h4>
+                        <button
+                          onClick={() => { resetForms(); openModal('partner'); }}
+                          className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                        >
+                          <Plus className="h-4 w-4" /> Add Partner Category
+                        </button>
+                      </div>
+                      <div className="space-y-3">
+                        {partners.map(pt => (
+                          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={pt.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
+                            <div>
+                              <strong className="text-slate-900">{pt.title}</strong>
+                              <p className="text-xs text-slate-400 mt-1">{pt.partners}</p>
+                            </div>
+                            <div className="flex gap-2">
+                              <button onClick={() => { setEditingPartnerId(pt.id); setNewPartner(pt); openModal('partner'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
+                              <button onClick={() => handleDeletePartner(pt.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
                     </div>
-                    <div className="space-y-3">
-                      {mergedProducts.map(prod => (
-                        <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={prod.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
-                          <div>
-                            <strong className="text-slate-900">{prod.title}</strong>
-                            <span className="text-xs text-slate-500 font-mono ml-2">[{prod.category}]</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <button onClick={() => { setEditingProductId(prod.id); setNewProduct(prod); openModal('product'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
-                            <button onClick={() => handleDeleteProduct(prod.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                  )}
 
-                {/* --- SHOWCASES SUB-EDITOR --- */}
-                {cmsSubTab === 'showcases' && (
-                  <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
-                    <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
-                      <h4 className="text-lg font-bold text-slate-900">AI Solutions for other Sectors</h4>
-                      <button
-                        onClick={() => { resetForms(); openModal('showcase'); }}
-                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
-                      >
-                        <Plus className="h-4 w-4" /> Add Showcase
-                      </button>
+                  {/* --- RESOURCES SUB-EDITOR --- */}
+                  {cmsSubTab === 'resources' && (
+                    <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
+                      <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
+                        <h4 className="text-lg font-bold text-slate-900">Resource Materials</h4>
+                        <button
+                          onClick={() => { resetForms(); openModal('resource'); }}
+                          className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                        >
+                          <Plus className="h-4 w-4" /> Add Resource
+                        </button>
+                      </div>
+                      <div className="space-y-3">
+                        {resources.map(res => (
+                          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={res.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
+                            <div>
+                              <strong className="text-slate-900">{res.title}</strong>
+                              <span className="text-xs text-slate-500 font-mono ml-2">[{res.category}]</span>
+                            </div>
+                            <div className="flex gap-2">
+                              <button onClick={() => { setEditingResourceId(res.id); setNewResource(res); openModal('resource'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
+                              <button onClick={() => handleDeleteResource(res.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
                     </div>
-                    <div className="space-y-3">
-                      {mergedShowcases.map(sh => (
-                        <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={sh.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
-                          <div>
-                            <strong className="text-slate-900">{sh.title}</strong>
-                            <span className="text-xs text-accent font-semibold ml-2">({sh.category})</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <button onClick={() => { setEditingShowcaseId(sh.id); setNewShowcase(sh); openModal('showcase'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
-                            <button onClick={() => handleDeleteShowcase(sh.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                  )}
 
-                {/* --- PROJECTS SUB-EDITOR --- */}
-                {cmsSubTab === 'projects' && (
-                  <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
-                    <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
-                      <h4 className="text-lg font-bold text-slate-900">Projects List</h4>
-                      <button
-                        onClick={() => { resetForms(); openModal('project'); }}
-                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
-                      >
-                        <Plus className="h-4 w-4" /> Add Project
-                      </button>
-                    </div>
-                    <div className="space-y-3">
-                      {mergedProjects.map(pj => (
-                        <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={pj.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
-                          <div>
-                            <strong className="text-slate-900">{pj.title}</strong>
-                            <span className="text-xs text-slate-500 font-mono ml-2">[{pj.category}]</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <button onClick={() => { setEditingProjectId(pj.id); setNewProject(pj); openModal('project'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
-                            <button onClick={() => handleDeleteProject(pj.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                </motion.div>
+              )}
 
-                {/* --- CASE STUDIES SUB-EDITOR --- */}
-                {cmsSubTab === 'casestudies' && (
-                  <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
-                    <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
-                      <h4 className="text-lg font-bold text-slate-900">Case Studies List</h4>
-                      <button
-                        onClick={() => { resetForms(); openModal('casestudy'); }}
-                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
-                      >
-                        <Plus className="h-4 w-4" /> Add Case Study
-                      </button>
-                    </div>
-                    <div className="space-y-3">
-                      {caseStudies.map(cs => (
-                        <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={cs.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
-                          <div>
-                            <strong className="text-slate-900">{cs.title}</strong>
-                            <span className="text-xs text-slate-500 font-mono ml-2">[{cs.industry}]</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <button onClick={() => { setEditingCaseStudyId(cs.id); setNewCaseStudy(cs); openModal('casestudy'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
-                            <button onClick={() => handleDeleteCaseStudy(cs.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4.5 w-4.5" /></button>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* --- PARTNERS SUB-EDITOR --- */}
-                {cmsSubTab === 'partners' && (
-                  <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
-                    <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
-                      <h4 className="text-lg font-bold text-slate-900">Partners & Alliances</h4>
-                      <button
-                        onClick={() => { resetForms(); openModal('partner'); }}
-                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
-                      >
-                        <Plus className="h-4 w-4" /> Add Partner Category
-                      </button>
-                    </div>
-                    <div className="space-y-3">
-                      {partners.map(pt => (
-                        <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={pt.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
-                          <div>
-                            <strong className="text-slate-900">{pt.title}</strong>
-                            <p className="text-xs text-slate-400 mt-1">{pt.partners}</p>
-                          </div>
-                          <div className="flex gap-2">
-                            <button onClick={() => { setEditingPartnerId(pt.id); setNewPartner(pt); openModal('partner'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
-                            <button onClick={() => handleDeletePartner(pt.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* --- RESOURCES SUB-EDITOR --- */}
-                {cmsSubTab === 'resources' && (
-                  <div className="p-8 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-6">
-                    <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-6">
-                      <h4 className="text-lg font-bold text-slate-900">Resource Materials</h4>
-                      <button
-                        onClick={() => { resetForms(); openModal('resource'); }}
-                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs uppercase font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
-                      >
-                        <Plus className="h-4 w-4" /> Add Resource
-                      </button>
-                    </div>
-                    <div className="space-y-3">
-                      {resources.map(res => (
-                        <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} key={res.id} className="p-4 bg-white border border-slate-200 rounded-2xl flex justify-between items-center shadow-xs">
-                          <div>
-                            <strong className="text-slate-900">{res.title}</strong>
-                            <span className="text-xs text-slate-500 font-mono ml-2">[{res.category}]</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <button onClick={() => { setEditingResourceId(res.id); setNewResource(res); openModal('resource'); }} className="p-2 text-slate-400 hover:text-accent cursor-pointer flex items-center gap-1 text-xs"><Edit3 className="h-4 w-4" /> Edit</button>
-                            <button onClick={() => handleDeleteResource(res.id)} className="p-2 text-slate-400 hover:text-accent cursor-pointer"><Trash2 className="h-4 w-4" /></button>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-              </motion.div>
-            )}
-
-          </AnimatePresence>
-        )}
+            </AnimatePresence>
+          )}
         </div>
       </main>
 
@@ -2240,7 +2229,7 @@ export default function AdminPage({ theme, toggleTheme }) {
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             {/* Backdrop */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -2257,7 +2246,7 @@ export default function AdminPage({ theme, toggleTheme }) {
               className="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 w-full max-w-2xl shadow-2xl relative max-h-[90vh] overflow-y-auto z-10 text-slate-800"
             >
               {/* Close Button */}
-              <button 
+              <button
                 onClick={closeModal}
                 className="absolute right-5 top-5 p-2 rounded-xl text-slate-400 hover:text-slate-950 hover:bg-slate-100 transition-all cursor-pointer"
               >
@@ -2365,8 +2354,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                     <div>
                       <label className="block text-xs font-bold text-slate-500 mb-1">Image Upload</label>
                       <div className="flex items-center gap-3">
-                        <input 
-                          type="file" 
+                        <input
+                          type="file"
                           accept="image/*"
                           onChange={(e) => handleImageUpload(e.target.files[0], 'image', setNewService)}
                           className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 cursor-pointer"
@@ -2421,8 +2410,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                     <div className="col-span-2">
                       <label className="block text-xs font-bold text-slate-500 mb-1">Image Upload</label>
                       <div className="flex items-center gap-3">
-                        <input 
-                          type="file" 
+                        <input
+                          type="file"
                           accept="image/*"
                           onChange={(e) => handleImageUpload(e.target.files[0], 'image', setNewProduct)}
                           className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 cursor-pointer"
@@ -2456,8 +2445,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                     <div>
                       <label className="block text-xs font-bold text-slate-500 mb-1">Video Demo (Upload max 20MB)</label>
                       <div className="flex flex-col gap-1.5">
-                        <input 
-                          type="file" 
+                        <input
+                          type="file"
                           accept="video/*"
                           onChange={(e) => handleVideoUpload(e.target.files[0], 'video', setNewShowcase)}
                           className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 cursor-pointer"
@@ -2472,8 +2461,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                     <div>
                       <label className="block text-xs font-bold text-slate-500 mb-1">Poster Image Upload</label>
                       <div className="flex items-center gap-3">
-                        <input 
-                          type="file" 
+                        <input
+                          type="file"
                           accept="image/*"
                           onChange={(e) => handleImageUpload(e.target.files[0], 'poster', setNewShowcase)}
                           className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 cursor-pointer"
@@ -2527,8 +2516,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                     <div className="col-span-2">
                       <label className="block text-xs font-bold text-slate-500 mb-1">Image Upload</label>
                       <div className="flex items-center gap-3">
-                        <input 
-                          type="file" 
+                        <input
+                          type="file"
                           accept="image/*"
                           onChange={(e) => handleImageUpload(e.target.files[0], 'image', setNewProject)}
                           className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 cursor-pointer"
@@ -2574,8 +2563,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                     <div>
                       <label className="block text-xs font-bold text-slate-500 mb-1">Video (Upload max 20MB)</label>
                       <div className="flex flex-col gap-1.5">
-                        <input 
-                          type="file" 
+                        <input
+                          type="file"
                           accept="video/*"
                           onChange={(e) => handleVideoUpload(e.target.files[0], 'video_url', setNewCaseStudy)}
                           className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 cursor-pointer"
@@ -2590,18 +2579,18 @@ export default function AdminPage({ theme, toggleTheme }) {
                     <div>
                       <label className="block text-xs font-bold text-slate-500 mb-1">Image Representation (Upload)</label>
                       <div className="flex items-center gap-3">
-                        <input 
-                          type="file" 
+                        <input
+                          type="file"
                           accept="image/*"
                           onChange={(e) => handleImageUpload(e.target.files[0], 'image', setNewCaseStudy)}
                           className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 cursor-pointer"
                         />
                         {newCaseStudy.image && (
-                          <img 
-                            src={newCaseStudy.image.startsWith('/') || newCaseStudy.image.startsWith('http') ? newCaseStudy.image : ''} 
-                            className="h-10 w-10 object-cover rounded-xl shadow-xs shrink-0" 
-                            alt="Preview" 
-                            onError={(e) => { e.target.style.display = 'none'; }} 
+                          <img
+                            src={newCaseStudy.image.startsWith('/') || newCaseStudy.image.startsWith('http') ? newCaseStudy.image : ''}
+                            className="h-10 w-10 object-cover rounded-xl shadow-xs shrink-0"
+                            alt="Preview"
+                            onError={(e) => { e.target.style.display = 'none'; }}
                           />
                         )}
                       </div>
@@ -2742,7 +2731,7 @@ export default function AdminPage({ theme, toggleTheme }) {
               className="fixed top-0 right-0 bottom-0 z-55 w-full sm:w-[420px] max-w-full bg-white dark:bg-bg-secondary border-l border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-8 pt-24 pb-8 flex flex-col justify-between overflow-y-auto text-slate-800 dark:text-slate-100"
             >
               {/* Close Button */}
-              <button 
+              <button
                 onClick={() => setIsNavDrawerOpen(false)}
                 className="absolute right-6 top-6 p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer shadow-xs"
               >
@@ -2754,7 +2743,7 @@ export default function AdminPage({ theme, toggleTheme }) {
                   Corporate Navigation Directory
                 </span>
 
-                <motion.div 
+                <motion.div
                   variants={{
                     hidden: {},
                     show: {
@@ -2798,11 +2787,10 @@ export default function AdminPage({ theme, toggleTheme }) {
                               onClick={() => setNavShowSubMenu(!navShowSubMenu)}
                               className="group flex items-start justify-between py-2.5 border-b border-slate-100 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer text-left w-full"
                             >
-                              <span className={`text-xs sm:text-sm md:text-base font-bold font-display group-hover:text-accent transition-colors leading-snug whitespace-nowrap overflow-hidden text-ellipsis ${
-                                location.pathname.startsWith('/a8-') 
-                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm' 
+                              <span className={`text-xs sm:text-sm md:text-base font-bold font-display group-hover:text-accent transition-colors leading-snug whitespace-nowrap overflow-hidden text-ellipsis ${location.pathname.startsWith('/a8-')
+                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
                                   : 'text-slate-900 dark:text-slate-100'
-                              }`}>
+                                }`}>
                                 {link.name}
                               </span>
                               <ChevronDown className={`w-4 h-4 text-accent transition-transform duration-300 shrink-0 mt-1 ${navShowSubMenu ? 'rotate-180' : ''}`} />
@@ -2814,11 +2802,10 @@ export default function AdminPage({ theme, toggleTheme }) {
                               className="group flex items-center justify-between py-2.5 border-b border-slate-100 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer text-left w-full"
                             >
                               <div className="flex items-center gap-2">
-                                <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug ${
-                                  isMoreActive
+                                <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug ${isMoreActive
                                     ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
                                     : 'text-slate-900 dark:text-slate-100'
-                                }`}>
+                                  }`}>
                                   {link.name}
                                 </span>
                                 {isMoreActive && (
@@ -2838,11 +2825,10 @@ export default function AdminPage({ theme, toggleTheme }) {
                               onClick={() => setIsNavDrawerOpen(false)}
                               className="group flex items-start justify-between py-2.5 border-b border-slate-100 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer"
                             >
-                              <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug pr-2 ${
-                                location.pathname === link.href 
-                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm' 
+                              <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug pr-2 ${location.pathname === link.href
+                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
                                   : 'text-slate-900 dark:text-slate-100'
-                              }`}>
+                                }`}>
                                 {link.name}
                               </span>
                               <span className="text-xs font-semibold text-accent/0 group-hover:text-accent/100 transform translate-x-[-10px] group-hover:translate-x-0 transition-all font-display shrink-0 mt-1">
@@ -2870,9 +2856,9 @@ export default function AdminPage({ theme, toggleTheme }) {
                                     const hasPages = Boolean(sub.pages);
                                     return (
                                       <div key={sub.title} className="rounded-xl border border-slate-200/80 dark:border-slate-700/50 bg-white dark:bg-slate-800/80 overflow-hidden">
-                                        
+
                                         {/* Module Header Row */}
-                                        <div 
+                                        <div
                                           className="p-2.5 flex items-center justify-between hover:bg-accent/10 transition-colors cursor-pointer group/sub"
                                           onMouseEnter={() => hasPages && setNavCmmsOpen(true)}
                                           onClick={() => {
@@ -2903,7 +2889,7 @@ export default function AdminPage({ theme, toggleTheme }) {
                                           </Link>
 
                                           {hasPages && (
-                                            <button 
+                                            <button
                                               onClick={(e) => {
                                                 e.stopPropagation();
                                                 setNavCmmsOpen(!navCmmsOpen);
@@ -2919,7 +2905,7 @@ export default function AdminPage({ theme, toggleTheme }) {
                                         {hasPages && navCmmsOpen && (
                                           <div className="p-2 pt-1 border-t border-slate-200/50 dark:border-slate-700/40 bg-slate-50/70 dark:bg-slate-900/60 space-y-1.5">
                                             <span className="text-[9px] uppercase font-mono font-bold text-slate-400 dark:text-slate-500 px-1">
-                                              A8 CMMS Sections (3 Pages)
+                                              A8 CMMS Sections (5 Pages)
                                             </span>
                                             {sub.pages.map((p, pIdx) => (
                                               <Link
@@ -2990,16 +2976,14 @@ export default function AdminPage({ theme, toggleTheme }) {
                                           setIsNavDrawerOpen(false);
                                           setNavShowMoreMenu(false);
                                         }}
-                                        className={`p-2.5 rounded-xl border transition-all flex items-center justify-between group/subitem ${
-                                          isItemActive
+                                        className={`p-2.5 rounded-xl border transition-all flex items-center justify-between group/subitem ${isItemActive
                                             ? 'bg-accent/15 border-accent text-accent font-semibold'
                                             : 'bg-white dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 hover:bg-accent/10 hover:border-accent/40 text-slate-900 dark:text-slate-100'
-                                        }`}
+                                          }`}
                                       >
                                         <div className="flex-1 pr-2">
-                                          <div className={`text-xs sm:text-sm font-bold font-display group-hover/subitem:text-accent transition-colors flex items-center gap-2 ${
-                                            isItemActive ? 'text-accent' : ''
-                                          }`}>
+                                          <div className={`text-xs sm:text-sm font-bold font-display group-hover/subitem:text-accent transition-colors flex items-center gap-2 ${isItemActive ? 'text-accent' : ''
+                                            }`}>
                                             <span className={`w-1.5 h-1.5 rounded-full ${isItemActive ? 'bg-accent' : 'bg-accent/60 group-hover/subitem:bg-accent'} shrink-0`} />
                                             <span>{subItem.name}</span>
                                           </div>
@@ -3009,9 +2993,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                                             </p>
                                           )}
                                         </div>
-                                        <span className={`text-xs font-semibold text-accent transition-all shrink-0 ${
-                                          isItemActive ? 'opacity-100 translate-x-0' : 'opacity-0 group-hover/subitem:opacity-100 translate-x-[-4px] group-hover/subitem:translate-x-0'
-                                        }`}>
+                                        <span className={`text-xs font-semibold text-accent transition-all shrink-0 ${isItemActive ? 'opacity-100 translate-x-0' : 'opacity-0 group-hover/subitem:opacity-100 translate-x-[-4px] group-hover/subitem:translate-x-0'
+                                          }`}>
                                           →
                                         </span>
                                       </Link>

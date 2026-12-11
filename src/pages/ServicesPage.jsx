@@ -248,23 +248,23 @@ export default function ServicesPage() {
 
       {/* 3. CALL TO ACTION */}
       <section className="py-24 px-4 bg-bg-secondary text-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(37,99,235,0.08),transparent_60%)] pointer-events-none " />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(227,6,19,0.08),transparent_60%)] pointer-events-none" />
         <Reveal3D>
           <motion.div
             whileHover={{ rotateX: 6, rotateY: -6, scale: 1.01 }}
             transition={{ type: "spring", stiffness: 150, damping: 15 }}
             style={{ transformStyle: "preserve-3d", perspective: "1000px" }}
-             className="group bg-white/80 dark:bg-[#0b1528] border border-red-500/50 dark:border-[#c5a880]/50 rounded-[32px] p-10 md:p-16 max-w-4xl mx-auto shadow-2xl relative overflow-hidden hover:bg-[#0b1528] dark:hover:bg-slate-900/60 hover:shadow-[0_30px_60px_rgba(239,68,68,0.15)] hover:border-red-500/50 dark:hover:border-red-500/50 transition-all duration-500 cursor-default"
+            className="group bg-white dark:bg-slate-900 border border-red-200 dark:border-red-500/30 rounded-[32px] p-10 md:p-16 max-w-4xl mx-auto shadow-2xl relative overflow-hidden hover:bg-[#e30613] dark:hover:bg-[#e30613] hover:shadow-[0_30px_60px_rgba(227,6,19,0.28)] hover:border-[#e30613] dark:hover:border-[#e30613] transition-all duration-500 cursor-default"
           >
-            <h2 className="text-4xl md:text-5xl font-extrabold font-display text-text-primary dark:text-[#D4AF37] group-hover:text-[#D4AF37] dark:group-hover:text-text-primary mb-6 transition-colors duration-500">
+            <h2 className="text-4xl md:text-5xl font-extrabold font-display text-slate-900 dark:text-white group-hover:text-white mb-6 transition-colors duration-500">
               Co-Develop Your AI Pipeline
             </h2>
-            <p className="text-text-secondary dark:text-blue-100/70 group-hover:text-blue-100/70 dark:group-hover:text-text-secondary max-w-md mx-auto mb-8 leading-relaxed text-sm transition-colors duration-500">
+            <p className="text-slate-600 dark:text-slate-300 group-hover:text-white/90 max-w-md mx-auto mb-8 leading-relaxed text-sm transition-colors duration-500">
               Schedule an advisory audit or discuss co-development opportunities for your proprietary workflows.
             </p>
             <a
               href="/contact"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-accent dark:bg-[#D4AF37] text-white dark:text-[#0b1528] group-hover:bg-[#D4AF37] dark:group-hover:bg-accent group-hover:text-[#0b1528] dark:group-hover:text-white rounded-full font-semibold transition-all duration-500 shadow-lg group-hover:shadow-accent-glow"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-[#e30613] text-white group-hover:bg-white group-hover:text-[#e30613] rounded-full font-semibold transition-all duration-500 shadow-lg group-hover:shadow-xl"
             >
               Start Your Advisory Engagement <ChevronRight className="h-5 w-5" />
             </a>

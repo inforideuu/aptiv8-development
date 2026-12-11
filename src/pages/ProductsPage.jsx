@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
+import {
   Layers, ArrowRight, LayoutGrid, CheckCircle, ChevronRight, Play, Video,
   Wind, Activity, Cpu, TrendingUp, Sparkles, Network, Wrench, Building2,
   Gauge, Thermometer, ShieldCheck, ArrowUpRight, CheckCircle2, Mail, Phone
@@ -103,7 +103,7 @@ export default function ProductsPage() {
     <div className="relative pt-20">
 
       {/* HERO SECTION */}
-      <section 
+      <section
         className="relative py-36 px-4 bg-cover bg-center overflow-hidden flex items-center justify-center min-h-[calc(100vh-80px)] w-full"
         style={{ backgroundImage: "url('https://images.unsplash.com/photo-1507537297725-24a1c029d3ca?auto=format&fit=crop&w=1600&q=80')" }}
       >
@@ -129,7 +129,7 @@ export default function ProductsPage() {
             className="text-4xl sm:text-5xl md:text-7xl font-bold text-white tracking-tight leading-[1.1] mb-6"
             style={{ fontFamily: "'Times New Roman', Times, serif" }}
           >
-            Our AI Products Suite
+            Our A8 Products Suite
           </motion.h1>
 
           {/* Centered description text */}
@@ -152,8 +152,8 @@ export default function ProductsPage() {
               key={cat}
               onClick={() => setFilter(cat)}
               className={`px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${filter === cat
-                  ? 'bg-accent text-white shadow-md'
-                  : 'bg-bg-secondary text-text-secondary border border-border-color hover:border-accent/40'
+                ? 'bg-accent text-white shadow-md'
+                : 'bg-bg-secondary text-text-secondary border border-border-color hover:border-accent/40'
                 }`}
             >
               {cat}
@@ -213,10 +213,10 @@ export default function ProductsPage() {
         <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-[#c5a880]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto relative z-10 space-y-20">
-          
+
           {/* 1. CINEMATIC SPLIT HERO SPOTLIGHT */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-            
+
             {/* Left Column: Authoritative Editorial & Narrative */}
             <div className="lg:col-span-6 space-y-6">
               <Reveal3D direction="up">
@@ -228,7 +228,7 @@ export default function ProductsPage() {
                     </span>
                   </div>
 
-                  <h2 
+                  <h2
                     className="text-4xl sm:text-5xl lg:text-6xl font-bold text-text-primary tracking-tight leading-[1.1]"
                     style={{ fontFamily: "'Times New Roman', Times, serif" }}
                   >
@@ -297,12 +297,12 @@ export default function ProductsPage() {
             <div className="lg:col-span-6">
               <Reveal3D direction="left" delay={0.15}>
                 <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl dark:shadow-2xl bg-white dark:bg-slate-950 group">
-                  
+
                   {/* High Quality Industrial Plant Image */}
                   <div className="relative h-[380px] sm:h-[440px] w-full overflow-hidden">
-                    <img 
-                      src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80" 
-                      alt="Central Chiller Plant & ACMV Control" 
+                    <img
+                      src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80"
+                      alt="Central Chiller Plant & ACMV Control"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/40 to-transparent dark:from-slate-950 dark:via-slate-950/50 dark:to-transparent" />
@@ -374,7 +374,7 @@ export default function ProductsPage() {
                 <span className="text-xs font-mono font-bold tracking-[0.25em] text-[#c5a880] uppercase">
                   ENTERPRISE CAPABILITIES
                 </span>
-                <h3 
+                <h3
                   className="text-3xl sm:text-4xl md:text-5xl font-bold text-text-primary tracking-tight"
                   style={{ fontFamily: "'Times New Roman', Times, serif" }}
                 >
@@ -453,15 +453,15 @@ export default function ProductsPage() {
                 return (
                   <Reveal3D key={card.id} delay={idx * 0.08}>
                     <div className="group h-full flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 relative">
-                      
+
                       {/* Top Crisp Image Header */}
                       <div className="h-48 sm:h-52 w-full relative overflow-hidden bg-slate-100 dark:bg-slate-800">
-                        <img 
-                          src={card.image} 
-                          alt={card.title} 
+                        <img
+                          src={card.image}
+                          alt={card.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                         />
-                        
+
                         {/* Top Badges */}
                         <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between z-10">
                           <span className="px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md text-white font-mono text-[10px] font-bold border border-white/10">
@@ -509,7 +509,7 @@ export default function ProductsPage() {
 
           {/* 3. BUILT FOR INTELLIGENT BUILDING OPERATIONS (GRAND EXECUTIVE SPOTLIGHT) */}
           <Reveal3D delay={0.2}>
-            <div 
+            <div
               className="rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-2xl border border-slate-800 bg-cover bg-center"
               style={{
                 backgroundImage: "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80')"
@@ -525,7 +525,7 @@ export default function ProductsPage() {
                   <span>ENTERPRISE BUILDING STANDARD</span>
                 </span>
 
-                <h3 
+                <h3
                   className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight leading-tight"
                   style={{ fontFamily: "'Times New Roman', Times, serif" }}
                 >
@@ -619,7 +619,7 @@ export default function ProductsPage() {
                         </p>
                       </div>
                     </div>
-                    
+
                     {/* Subtle Interactive Footer */}
                     <div className="px-6 pb-6 pt-2 flex items-center justify-between border-t border-border-color/30">
                       <span className="text-xs font-semibold text-text-secondary group-hover:text-accent transition-colors">
@@ -730,23 +730,23 @@ export default function ProductsPage() {
 
       {/* FOOTER ACTION BANNER */}
       {/* <section className="py-20 px-4 bg-bg-secondary text-center border-t border-border-color relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(37,99,235,0.08),transparent_60%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(227,6,19,0.08),transparent_60%)] pointer-events-none" />
         <Reveal3D>
           <motion.div
             whileHover={{ rotateX: 6, rotateY: -6, scale: 1.01 }}
             transition={{ type: "spring", stiffness: 150, damping: 15 }}
             style={{ transformStyle: "preserve-3d", perspective: "1000px" }}
-            className="group bg-white/80 dark:bg-[#0b1528] border border-red-500/50 dark:border-[#c5a880]/50 rounded-[32px] p-10 md:p-16 max-w-4xl mx-auto shadow-2xl relative overflow-hidden hover:bg-[#0b1528] dark:hover:bg-slate-900/60 hover:shadow-[0_30px_60px_rgba(239,68,68,0.15)] hover:border-red-500/50 dark:hover:border-red-500/50 transition-all duration-500 cursor-default"
+            className="group bg-white dark:bg-slate-900 border border-red-200 dark:border-red-500/30 rounded-[32px] p-10 md:p-16 max-w-4xl mx-auto shadow-2xl relative overflow-hidden hover:bg-[#e30613] dark:hover:bg-[#e30613] hover:shadow-[0_30px_60px_rgba(227,6,19,0.28)] hover:border-[#e30613] dark:hover:border-[#e30613] transition-all duration-500 cursor-default"
           >
-            <h2 className="text-4xl md:text-5xl font-extrabold font-display text-text-primary dark:text-[#D4AF37] group-hover:text-[#D4AF37] dark:group-hover:text-text-primary mb-6 transition-colors duration-500">
+            <h2 className="text-4xl md:text-5xl font-extrabold font-display text-slate-900 dark:text-white group-hover:text-white mb-6 transition-colors duration-500">
               Custom Local Dataset Training
             </h2>
-            <p className="text-text-secondary dark:text-blue-100/70 group-hover:text-blue-100/70 dark:group-hover:text-text-secondary max-w-md mx-auto mb-8 leading-relaxed text-sm transition-colors duration-500">
+            <p className="text-slate-600 dark:text-slate-300 group-hover:text-white/90 max-w-md mx-auto mb-8 leading-relaxed text-sm transition-colors duration-500">
               We provide private sandboxed deployments configured with custom datasets, giving architecture firms full model data sovereignty.
             </p>
             <a
               href="/contact"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-accent dark:bg-[#D4AF37] text-white dark:text-[#0b1528] group-hover:bg-[#D4AF37] dark:group-hover:bg-accent group-hover:text-[#0b1528] dark:group-hover:text-white rounded-full font-semibold transition-all duration-500 shadow-lg group-hover:shadow-accent-glow"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-[#e30613] text-white group-hover:bg-white group-hover:text-[#e30613] rounded-full font-semibold transition-all duration-500 shadow-lg group-hover:shadow-xl"
             >
               Request Sandbox Trial <ChevronRight className="h-5 w-5" />
             </a>

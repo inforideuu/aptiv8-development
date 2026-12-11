@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { 
@@ -79,8 +80,36 @@ export default function A8IotPage() {
   const initialPage = parseInt(searchParams.get('page'), 10) || 1;
   const [activePage, setActivePageState] = React.useState(initialPage);
   const [isLeadModalOpen, setIsLeadModalOpen] = React.useState(false);
+  const [bottomOffset, setBottomOffset] = React.useState(24);
   const benefitsRef = React.useRef(null);
   const isBenefitsInView = useInView(benefitsRef, { amount: 0.25 });
+
+  // Dynamic bottom offset so sticky button never overlaps footer
+  React.useEffect(() => {
+    const updatePosition = () => {
+      const footer = document.querySelector('footer');
+      if (!footer) return;
+
+      const footerRect = footer.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+
+      if (footerRect.top < windowHeight) {
+        const overlap = windowHeight - footerRect.top;
+        setBottomOffset(overlap + 24);
+      } else {
+        setBottomOffset(24);
+      }
+    };
+
+    window.addEventListener('scroll', updatePosition, { passive: true });
+    window.addEventListener('resize', updatePosition, { passive: true });
+    updatePosition();
+
+    return () => {
+      window.removeEventListener('scroll', updatePosition);
+      window.removeEventListener('resize', updatePosition);
+    };
+  }, []);
 
   React.useEffect(() => {
     const pageVal = parseInt(searchParams.get('page'), 10) || 1;
@@ -109,22 +138,24 @@ export default function A8IotPage() {
   return (
     <div className="relative pt-20 bg-bg-primary text-text-primary min-h-screen font-sans selection:bg-[#e30613]/20 selection:text-[#e30613]">
       
-      {/* 1. HERO SECTION WITH FUTURISTIC IMAGE & TELEMETRY HUD */}
+      {/* 1. HERO SECTION WITH IOT.PNG BACKGROUND & HARMONIZED PALETTE */}
       <section 
-        className="relative py-28 md:py-36 px-4 bg-cover bg-center overflow-hidden flex items-center justify-center min-h-[92vh] w-full"
-        style={{ backgroundImage: "url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1920&q=85')" }}
+        className="relative py-28 md:py-36 px-4 bg-cover bg-center overflow-hidden flex items-center justify-center min-h-[92vh] w-full shadow-none"
+        style={{ backgroundImage: "url('/IOT.png')" }}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/75 to-bg-primary z-0 pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(227,6,19,0.18)_0%,transparent_70%)] pointer-events-none z-0" />
+        {/* Light mode: subtle radial readability wash without dimming the artwork */}
+        <div className="dark:hidden absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.68)_0%,rgba(255,255,255,0.25)_55%,transparent_85%)] pointer-events-none z-0" />
+        {/* Dark mode: sleek atmospheric overlay so the hero blends seamlessly with dark navbar & view bar */}
+        <div className="hidden dark:block absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/70 to-slate-950/92 pointer-events-none z-0" />
 
         <div className="max-w-7xl mx-auto text-center relative z-10 space-y-8">
           <motion.div 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 dark:bg-slate-900/80 border border-white/20 dark:border-red-500/30 backdrop-blur-md shadow-xl"
+            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/85 border border-red-200/90 dark:border-red-500/30 backdrop-blur-md shadow-sm"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-white">
+            <span className="w-2 h-2 rounded-full bg-[#e30613] animate-ping" />
+            <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#10213D] dark:text-white">
               Enterprise Telemetry Network • Singapore Hub • Global Protocol Gateway
             </span>
           </motion.div>
@@ -135,14 +166,14 @@ export default function A8IotPage() {
             transition={{ delay: 0.1 }}
             className="space-y-4"
           >
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.08] font-display max-w-5xl mx-auto">
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-[#10213D] dark:text-white tracking-tight leading-[1.08] font-display max-w-5xl mx-auto">
               Autonomous IoT Telemetry <br />
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#e30613] via-[#ff6b76] to-amber-400">
+              <span className="text-[#e30613] dark:text-[#ff4d58]">
                 For World-Class Facilities
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg lg:text-xl text-slate-200/90 max-w-3xl mx-auto font-sans leading-relaxed pt-2">
+            <p className="text-base sm:text-lg lg:text-xl text-[#263B56] dark:text-slate-200 max-w-3xl mx-auto font-sans font-semibold leading-relaxed pt-2">
               Next-generation telemetry engineered for Smart Buildings, Retail Networks, Heavy Mechanical Facilities, Energy Grids, and Intelligent Workspaces.
             </p>
           </motion.div>
@@ -155,7 +186,7 @@ export default function A8IotPage() {
           >
             <button
               onClick={() => setIsLeadModalOpen(true)}
-              className="px-8 py-4 rounded-full bg-[#e30613] hover:bg-[#c00510] text-white font-bold text-xs uppercase tracking-widest transition-all shadow-xl shadow-red-600/30 flex items-center gap-2.5 cursor-pointer hover:scale-105 active:scale-95 duration-200"
+              className="px-8 py-4 rounded-full bg-gradient-to-r from-[#e30613] to-[#b91c1c] hover:from-[#c20510] hover:to-[#991b1b] text-white font-bold text-xs uppercase tracking-widest transition-all shadow-xl shadow-red-600/25 flex items-center gap-2.5 cursor-pointer hover:scale-105 active:scale-95 duration-200"
             >
               <span>Schedule IoT Telemetry Audit</span>
               <ArrowRight className="w-4 h-4" />
@@ -166,10 +197,10 @@ export default function A8IotPage() {
                 const bar = document.getElementById('iot-domain-view-bar');
                 if (bar) bar.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="px-8 py-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-xs uppercase tracking-widest transition-all backdrop-blur-md flex items-center gap-2 cursor-pointer"
+              className="px-8 py-4 rounded-full bg-white/90 dark:bg-slate-900/85 hover:bg-white dark:hover:bg-slate-800 border border-slate-300/90 dark:border-white/25 hover:border-[#e30613]/40 text-[#10213D] dark:text-white font-bold text-xs uppercase tracking-widest transition-all backdrop-blur-md shadow-sm flex items-center gap-2 cursor-pointer"
             >
               <span>Explore Enterprise Solutions</span>
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4 text-[#e30613] dark:text-[#ff4d58]" />
             </button>
           </motion.div>
 
@@ -223,7 +254,7 @@ export default function A8IotPage() {
         <div className="space-y-0">
           
           {/* SECTION: SMART BUILDING OVERVIEW */}
-          <section id="overview" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
+          <section id="overview" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:from-[#070d18] dark:via-[#0b1528] dark:to-[#070d18] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
             {/* Soft decorative background glows */}
             <div className="absolute top-6 left-6 w-72 h-72 bg-red-400/10 dark:bg-red-500/10 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute bottom-6 right-6 w-80 h-80 bg-blue-400/10 dark:bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -549,25 +580,177 @@ export default function A8IotPage() {
                   </div>
                 </div>
 
-                <div className="p-6 sm:p-7 rounded-3xl bg-slate-950 text-white border border-slate-800 space-y-4 shadow-2xl font-mono text-xs">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span className="text-emerald-400 font-bold flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                      CENTRAL BOS TELEMETRY STREAM
-                    </span>
-                    <span className="text-slate-400">STATUS: OPTIMAL</span>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-300">Chiller Plant Delta-T</span>
-                    <span className="text-emerald-400 font-bold">5.8°C</span>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-300">AHU Fresh Air Ingestion</span>
-                    <span className="text-emerald-400 font-bold">14,200 CFM</span>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-300">Building Average CO₂ Level</span>
-                    <span className="text-emerald-400 font-bold">540 PPM</span>
+                {/* Premium Responsive Light-First Multi-Protocol IoT Architecture Diagram */}
+                <div className="relative p-4 sm:p-6 lg:p-7 rounded-3xl bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 shadow-[0_20px_50px_rgba(15,23,42,0.08)] dark:shadow-2xl overflow-hidden">
+                  {/* Subtle Architectural Dot Grid & Ambient Glows */}
+                  <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:18px_18px] opacity-45 pointer-events-none" />
+                  <div className="absolute -top-20 -right-20 w-56 h-56 bg-red-500/8 dark:bg-red-500/15 rounded-full blur-3xl pointer-events-none" />
+                  <div className="absolute -bottom-20 -left-20 w-56 h-56 bg-blue-500/8 dark:bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
+
+                  <div className="relative z-10 space-y-4">
+                    {/* Top Telemetry Status Bar */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="relative flex h-2.5 w-2.5">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+                        </span>
+                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+                          A8 Multi-Protocol IoT Topology
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[10px] font-semibold">
+                          1.24M pts/hr
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-mono text-[10px] font-bold">
+                          &lt;12ms
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Layer 1: Edge Field Protocols (Responsive 2x2 on mobile, 4-col on sm+) */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between px-1">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                          01 • Edge Field Protocols
+                        </span>
+                        <span className="text-[10px] font-mono text-[#e30613] font-semibold">
+                          4 Active Buses
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        {[
+                          { name: 'BACnet/IP', sub: 'Chillers & AHUs', icon: Wind, color: 'text-[#e30613]', badgeBg: 'bg-red-50 dark:bg-red-500/10 border-red-200/80 dark:border-red-500/20', dot: 'bg-[#e30613]' },
+                          { name: 'Modbus RTU', sub: 'Power Meters', icon: Zap, color: 'text-amber-600 dark:text-amber-400', badgeBg: 'bg-amber-50 dark:bg-amber-500/10 border-amber-200/80 dark:border-amber-500/20', dot: 'bg-amber-500' },
+                          { name: 'LoRaWAN', sub: 'IAQ & Probes', icon: Radio, color: 'text-cyan-600 dark:text-cyan-400', badgeBg: 'bg-cyan-50 dark:bg-cyan-500/10 border-cyan-200/80 dark:border-cyan-500/20', dot: 'bg-cyan-500' },
+                          { name: 'OPC-UA', sub: 'PLC Gateways', icon: Cpu, color: 'text-blue-600 dark:text-blue-400', badgeBg: 'bg-blue-50 dark:bg-blue-500/10 border-blue-200/80 dark:border-blue-500/20', dot: 'bg-blue-500' },
+                        ].map((node) => {
+                          const NodeIcon = node.icon;
+                          return (
+                            <div
+                              key={node.name}
+                              className="group relative p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 hover:border-[#e30613]/40 hover:bg-white dark:hover:bg-slate-900 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col items-center text-center gap-1.5"
+                            >
+                              <span className={`absolute top-2 right-2 w-1.5 h-1.5 rounded-full ${node.dot} opacity-75`} />
+                              <div className={`w-8 h-8 rounded-xl border flex items-center justify-center ${node.badgeBg} group-hover:scale-110 transition-transform`}>
+                                <NodeIcon className={`w-4 h-4 ${node.color}`} />
+                              </div>
+                              <span className="text-[11px] font-bold text-slate-900 dark:text-white font-display leading-tight">
+                                {node.name}
+                              </span>
+                              <span className="text-[9px] font-mono text-slate-500 dark:text-slate-400 leading-none">
+                                {node.sub}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Animated Converging Data Bus (Desktop/Tablet SVG + Mobile Pulse Bar) */}
+                    <div className="relative h-8 hidden sm:flex items-center justify-center">
+                      <svg className="w-full h-full overflow-visible" viewBox="0 0 400 32" preserveAspectRatio="none">
+                        <path d="M50,0 C50,18 200,14 200,32" fill="none" stroke="currentColor" className="text-slate-300 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <path d="M150,0 C150,18 200,14 200,32" fill="none" stroke="currentColor" className="text-slate-300 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <path d="M250,0 C250,18 200,14 200,32" fill="none" stroke="currentColor" className="text-slate-300 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <path d="M350,0 C350,18 200,14 200,32" fill="none" stroke="currentColor" className="text-slate-300 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <motion.circle r="3.5" fill="#e30613" initial={{ cx: 50, cy: 0, opacity: 0 }} animate={{ cx: [50, 200], cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.7, repeat: Infinity, ease: 'easeInOut' }} />
+                        <motion.circle r="3.5" fill="#d97706" initial={{ cx: 150, cy: 0, opacity: 0 }} animate={{ cx: [150, 200], cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.7, delay: 0.4, repeat: Infinity, ease: 'easeInOut' }} />
+                        <motion.circle r="3.5" fill="#0891b2" initial={{ cx: 250, cy: 0, opacity: 0 }} animate={{ cx: [250, 200], cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.7, delay: 0.8, repeat: Infinity, ease: 'easeInOut' }} />
+                        <motion.circle r="3.5" fill="#2563eb" initial={{ cx: 350, cy: 0, opacity: 0 }} animate={{ cx: [350, 200], cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.7, delay: 1.2, repeat: Infinity, ease: 'easeInOut' }} />
+                      </svg>
+                    </div>
+                    <div className="flex sm:hidden justify-center py-1">
+                      <div className="w-0.5 h-5 bg-gradient-to-b from-slate-300 via-[#e30613] to-slate-300 dark:from-slate-700 dark:via-[#e30613] dark:to-slate-700 rounded-full animate-pulse" />
+                    </div>
+
+                    {/* Layer 2: Central A8 Unified BOS & AI Normalizer Core (Light-Theme Native + Dark Mode) */}
+                    <div className="relative p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-red-50/90 via-white to-blue-50/90 dark:from-slate-900 dark:via-[#10213D] dark:to-slate-900 border border-red-200/90 dark:border-slate-700/80 shadow-md overflow-hidden">
+                      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3.5">
+                          {/* Concentric Pulsing Radar Hub Icon */}
+                          <div className="relative w-11 h-11 rounded-2xl bg-[#e30613] text-white flex items-center justify-center shrink-0 shadow-md shadow-red-600/25">
+                            <span className="absolute inset-0 rounded-2xl border-2 border-[#e30613]/40 animate-ping" />
+                            <Server className="w-5 h-5 relative z-10" />
+                          </div>
+                          <div>
+                            <div className="text-xs sm:text-sm font-extrabold font-display text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
+                              <span>A8 Unified BOS &amp; Protocol Normalizer</span>
+                              <span className="px-2 py-0.5 rounded-full bg-[#e30613]/10 text-[#e30613] border border-[#e30613]/20 text-[9px] font-mono uppercase tracking-wider">
+                                AI Core
+                              </span>
+                            </div>
+                            <div className="text-[10px] font-mono text-slate-600 dark:text-slate-300 mt-0.5">
+                              Unified JSON Stream • Rule-Based FDD • TLS 1.3 Gateway
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 text-[10px] font-mono self-start sm:self-center">
+                          <span className="px-2.5 py-1 rounded-xl bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-emerald-700 dark:text-emerald-300 font-bold shadow-xs">
+                            5.8°C ΔT
+                          </span>
+                          <span className="px-2.5 py-1 rounded-xl bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-blue-700 dark:text-cyan-300 font-bold shadow-xs">
+                            540 PPM
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Animated Diverging Data Bus (Desktop/Tablet SVG + Mobile Pulse Bar) */}
+                    <div className="relative h-8 hidden sm:flex items-center justify-center">
+                      <svg className="w-full h-full overflow-visible" viewBox="0 0 400 32" preserveAspectRatio="none">
+                        <path d="M200,0 C200,18 66,14 66,32" fill="none" stroke="currentColor" className="text-slate-300 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <path d="M200,0 L200,32" fill="none" stroke="currentColor" className="text-slate-300 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <path d="M200,0 C200,18 334,14 334,32" fill="none" stroke="currentColor" className="text-slate-300 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <motion.circle r="3.5" fill="#059669" initial={{ cx: 200, cy: 0, opacity: 0 }} animate={{ cx: [200, 66], cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }} />
+                        <motion.circle r="3.5" fill="#e30613" initial={{ cx: 200, cy: 0, opacity: 0 }} animate={{ cx: 200, cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.6, delay: 0.5, repeat: Infinity, ease: 'easeInOut' }} />
+                        <motion.circle r="3.5" fill="#2563eb" initial={{ cx: 200, cy: 0, opacity: 0 }} animate={{ cx: [200, 334], cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.6, delay: 1.0, repeat: Infinity, ease: 'easeInOut' }} />
+                      </svg>
+                    </div>
+                    <div className="flex sm:hidden justify-center py-1">
+                      <div className="w-0.5 h-5 bg-gradient-to-b from-[#e30613] via-emerald-500 to-blue-500 rounded-full animate-pulse" />
+                    </div>
+
+                    {/* Layer 3: Closed-Loop Enterprise Sync */}
+                    <div className="space-y-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {[
+                          { title: 'A8 CMMS Sync', desc: 'Auto Work Orders', icon: Database, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200/80 dark:border-emerald-500/20' },
+                          { title: 'Live Telemetry', desc: '14,200 CFM Flow', icon: Activity, color: 'text-[#e30613]', bg: 'bg-red-50 dark:bg-red-500/10 border-red-200/80 dark:border-red-500/20' },
+                          { title: 'Portfolio GIS', desc: 'Spatial Heatmaps', icon: BarChart3, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-500/10 border-blue-200/80 dark:border-blue-500/20' },
+                        ].map((out) => {
+                          const OutIcon = out.icon;
+                          return (
+                            <div
+                              key={out.title}
+                              className="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-xs flex items-center gap-2.5 hover:border-[#e30613]/40 hover:bg-white dark:hover:bg-slate-900 transition-all"
+                            >
+                              <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${out.bg}`}>
+                                <OutIcon className={`w-4 h-4 ${out.color}`} />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-[11px] font-bold text-slate-900 dark:text-white font-display truncate">
+                                  {out.title}
+                                </div>
+                                <div className="text-[9px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                                  {out.desc}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="flex items-center justify-between px-1 pt-0.5">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                          03 • Closed-Loop Enterprise Operations
+                        </span>
+                        <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+                          99.98% Sync SLA
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -713,7 +896,7 @@ export default function A8IotPage() {
         <div className="space-y-0">
           
           {/* SECTION: SMART RETAIL OVERVIEW */}
-          <section id="retail-overview" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
+          <section id="retail-overview" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:from-[#070d18] dark:via-[#0b1528] dark:to-[#070d18] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
             {/* Soft decorative background glows */}
             <div className="absolute top-6 left-6 w-72 h-72 bg-red-400/10 dark:bg-red-500/10 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute bottom-6 right-6 w-80 h-80 bg-blue-400/10 dark:bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -898,22 +1081,22 @@ export default function A8IotPage() {
             className="py-24 px-4 sm:px-6 lg:px-8 border-b border-border-color relative overflow-hidden bg-cover bg-center"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1920&q=80')" }}
           >
-            {/* Semi-transparent dark overlay for contrast */}
-            <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
-            <div className="absolute top-1/2 -left-24 w-96 h-96 bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
+            {/* Crisp neutral dark scrim so background photo stays sharp without muddy blur or blue tint */}
+            <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
+            <div className="absolute top-1/2 -left-24 w-96 h-96 bg-[#e30613]/10 dark:bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
 
             <div className="max-w-7xl mx-auto space-y-12 relative z-10">
               <Reveal3D direction="up">
                 <div className="text-center max-w-3xl mx-auto space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/20 border border-red-400/30 text-red-300 text-xs font-bold font-sans backdrop-blur-md">
-                    <Users className="w-3.5 h-3.5 text-red-400" />
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-bold font-sans shadow-sm">
+                    <Users className="w-3.5 h-3.5 text-[#e30613] dark:text-red-400" />
                     <span>Spatial Intelligence</span>
                   </div>
-                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight">
+                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight drop-shadow-sm">
                     Customer Journey & Spatial Behaviour Analytics
                   </h2>
                   <div className="w-12 h-1 bg-[#e30613] rounded-full mx-auto" />
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-sans">
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed font-sans">
                     Uncover in-store shopper journeys, zone dwell engagement, and conversion bottlenecks with privacy-first millimeter-wave spatial intelligence.
                   </p>
                 </div>
@@ -931,13 +1114,13 @@ export default function A8IotPage() {
                   const ItemIcon = item.icon;
                   return (
                     <Reveal3D key={idx} direction="up" delay={idx * 0.05}>
-                      <div className="p-6 rounded-3xl bg-slate-900/85 border border-slate-700/80 hover:border-red-500/50 shadow-xl backdrop-blur-md transition-all flex items-start gap-4 group cursor-default">
-                        <div className="w-12 h-12 rounded-2xl bg-red-500/20 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="p-6 rounded-3xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 hover:border-[#e30613]/50 shadow-lg hover:shadow-xl backdrop-blur-md transition-all flex items-start gap-4 group cursor-default">
+                        <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-500/20 border border-red-200/80 dark:border-red-500/30 text-[#e30613] dark:text-red-400 flex items-center justify-center shrink-0 shadow-xs">
                           <ItemIcon className="w-6 h-6" />
                         </div>
                         <div className="space-y-1">
-                          <h3 className="text-base font-extrabold text-white font-display">{item.title}</h3>
-                          <p className="text-xs text-slate-300 leading-relaxed font-sans">{item.desc}</p>
+                          <h3 className="text-base font-extrabold text-slate-900 dark:text-white font-display">{item.title}</h3>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-sans">{item.desc}</p>
                         </div>
                       </div>
                     </Reveal3D>
@@ -1002,22 +1185,22 @@ export default function A8IotPage() {
             className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-cover bg-center border-b border-border-color"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1920&q=80')" }}
           >
-            {/* Semi-transparent dark overlay for contrast */}
-            <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
-            <div className="absolute top-1/2 -right-24 w-96 h-96 bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
+            {/* Crisp neutral dark scrim so background photo stays sharp without muddy blur or blue tint */}
+            <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
+            <div className="absolute top-1/2 -right-24 w-96 h-96 bg-[#e30613]/10 dark:bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
 
             <div className="max-w-5xl mx-auto space-y-12 relative z-10">
               <Reveal3D direction="up">
                 <div className="text-center max-w-3xl mx-auto space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/20 border border-red-400/30 text-red-300 text-xs font-bold font-sans backdrop-blur-md">
-                    <Server className="w-3.5 h-3.5 text-red-400" />
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-bold font-sans shadow-sm">
+                    <Server className="w-3.5 h-3.5 text-[#e30613] dark:text-red-400" />
                     <span>Enterprise Retail Orchestration</span>
                   </div>
-                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight">
+                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight drop-shadow-sm">
                     Centralized Retail Intelligence & Strategic Consultation
                   </h2>
                   <div className="w-12 h-1 bg-[#e30613] rounded-full mx-auto" />
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-sans">
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed font-sans">
                     Unify multi-store chain telemetry, automated HACCP compliance reporting, and schedule an on-site retail telemetry audit.
                   </p>
                 </div>
@@ -1025,26 +1208,26 @@ export default function A8IotPage() {
 
               {/* Consultation Card */}
               <Reveal3D direction="up">
-                <div className="p-8 sm:p-12 rounded-3xl bg-slate-900/90 border border-slate-700/80 shadow-2xl space-y-8 relative overflow-hidden text-center backdrop-blur-md">
+                <div className="p-8 sm:p-12 rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-red-100 dark:border-slate-700/80 shadow-xl dark:shadow-2xl space-y-8 relative overflow-hidden text-center backdrop-blur-md">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">On-Site Store Audit</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">On-Site Store Audit</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         Comprehensive survey of retail entrance gates, refrigeration racks, and lighting circuits.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">HACCP Cold-Chain Blueprint</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">HACCP Cold-Chain Blueprint</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         NIST-traceable sensor layout guaranteeing 100% compliance with statutory food safety audits.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">Footfall & Basket ROI</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">Footfall & Basket ROI</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         Detailed revenue modeling projecting basket conversion gains and payback within 6 months.
                       </p>
                     </div>
@@ -1061,7 +1244,7 @@ export default function A8IotPage() {
                     </button>
                     <a
                       href="mailto:hashim@aptiveight.com?subject=Smart%20Retail%20Consultation%20Inquiry"
-                      className="px-6 py-3.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+                      className="px-6 py-3.5 rounded-full bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-xs"
                     >
                       <Mail className="w-4 h-4 text-[#e30613]" />
                       <span>Email: hashim@aptiveight.com</span>
@@ -1083,7 +1266,7 @@ export default function A8IotPage() {
         <div className="space-y-0">
           
           {/* SECTION: SMART FACILITY MANAGEMENT OVERVIEW */}
-          <section id="facility-overview" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
+          <section id="facility-overview" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:from-[#070d18] dark:via-[#0b1528] dark:to-[#070d18] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
             {/* Soft decorative background glows */}
             <div className="absolute top-6 left-6 w-72 h-72 bg-red-400/10 dark:bg-red-500/10 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute bottom-6 right-6 w-80 h-80 bg-blue-400/10 dark:bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -1220,22 +1403,22 @@ export default function A8IotPage() {
             className="py-24 px-4 sm:px-6 lg:px-8 border-b border-border-color relative overflow-hidden bg-cover bg-center"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1920&q=80')" }}
           >
-            {/* Semi-transparent dark overlay for contrast */}
-            <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
-            <div className="absolute top-1/2 -left-24 w-96 h-96 bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
+            {/* Crisp neutral dark scrim so background photo stays sharp without muddy blur or blue tint */}
+            <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
+            <div className="absolute top-1/2 -left-24 w-96 h-96 bg-[#e30613]/10 dark:bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
 
             <div className="max-w-7xl mx-auto space-y-12 relative z-10">
               <Reveal3D direction="up">
                 <div className="text-center max-w-3xl mx-auto space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/20 border border-red-400/30 text-red-300 text-xs font-bold font-sans backdrop-blur-md">
-                    <Activity className="w-3.5 h-3.5 text-red-400" />
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-bold font-sans shadow-sm">
+                    <Activity className="w-3.5 h-3.5 text-[#e30613] dark:text-red-400" />
                     <span>Continuous Asset Telemetry</span>
                   </div>
-                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight">
+                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight drop-shadow-sm">
                     Mission-Critical Asset & Rotating Equipment Telemetry
                   </h2>
                   <div className="w-12 h-1 bg-[#e30613] rounded-full mx-auto" />
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-sans">
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed font-sans">
                     Continuous 24/7 telemetry across critical rotating machinery, power distribution switchboards, and mechanical plant infrastructure.
                   </p>
                 </div>
@@ -1253,13 +1436,13 @@ export default function A8IotPage() {
                   const ItemIcon = item.icon;
                   return (
                     <Reveal3D key={idx} direction="up" delay={idx * 0.05}>
-                      <div className="p-6 rounded-3xl bg-slate-900/85 border border-slate-700/80 hover:border-red-500/50 shadow-xl backdrop-blur-md transition-all flex items-start gap-4 group cursor-default">
-                        <div className="w-12 h-12 rounded-2xl bg-red-500/20 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="p-6 rounded-3xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 hover:border-[#e30613]/50 shadow-lg hover:shadow-xl backdrop-blur-md transition-all flex items-start gap-4 group cursor-default">
+                        <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-500/20 border border-red-200/80 dark:border-red-500/30 text-[#e30613] dark:text-red-400 flex items-center justify-center shrink-0 shadow-xs">
                           <ItemIcon className="w-6 h-6" />
                         </div>
                         <div className="space-y-1">
-                          <h3 className="text-base font-extrabold text-white font-display">{item.title}</h3>
-                          <p className="text-xs text-slate-300 leading-relaxed font-sans">{item.desc}</p>
+                          <h3 className="text-base font-extrabold text-slate-900 dark:text-white font-display">{item.title}</h3>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-sans">{item.desc}</p>
                         </div>
                       </div>
                     </Reveal3D>
@@ -1372,22 +1555,22 @@ export default function A8IotPage() {
             className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-cover bg-center border-b border-border-color"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80')" }}
           >
-            {/* Semi-transparent dark overlay for contrast */}
-            <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
-            <div className="absolute top-1/2 -right-24 w-96 h-96 bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
+            {/* Crisp neutral dark scrim so background photo stays sharp without muddy blur or blue tint */}
+            <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
+            <div className="absolute top-1/2 -right-24 w-96 h-96 bg-[#e30613]/10 dark:bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
 
             <div className="max-w-5xl mx-auto space-y-12 relative z-10">
               <Reveal3D direction="up">
                 <div className="text-center max-w-3xl mx-auto space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/20 border border-red-400/30 text-red-300 text-xs font-bold font-sans backdrop-blur-md">
-                    <Server className="w-3.5 h-3.5 text-red-400" />
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-bold font-sans shadow-sm">
+                    <Server className="w-3.5 h-3.5 text-[#e30613] dark:text-red-400" />
                     <span>Command & Audit Blueprint</span>
                   </div>
-                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight">
+                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight drop-shadow-sm">
                     Centralized Facility Intelligence & Operations Command
                   </h2>
                   <div className="w-12 h-1 bg-[#e30613] rounded-full mx-auto" />
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-sans">
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed font-sans">
                     Unify multi-site plant telemetry, automated predictive maintenance algorithms, and schedule an on-site facility audit.
                   </p>
                 </div>
@@ -1395,26 +1578,26 @@ export default function A8IotPage() {
 
               {/* Consultation Card */}
               <Reveal3D direction="up">
-                <div className="p-8 sm:p-12 rounded-3xl bg-slate-900/90 border border-slate-700/80 shadow-2xl space-y-8 relative overflow-hidden text-center backdrop-blur-md">
+                <div className="p-8 sm:p-12 rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-red-100 dark:border-slate-700/80 shadow-xl dark:shadow-2xl space-y-8 relative overflow-hidden text-center backdrop-blur-md">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">On-Site Industrial Audit</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">On-Site Industrial Audit</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         Full plant survey of chillers, air compressors, pumps, and switchboards for CBM sensor readiness.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">Vibration & Thermal Blueprint</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">Vibration & Thermal Blueprint</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         Custom sensor placement plan conforming to ISO 10816 vibration standards and NFPA safety.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">Downtime & ROI Projections</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">Downtime & ROI Projections</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         Comprehensive financial analysis detailing emergency repair reductions and asset life extension.
                       </p>
                     </div>
@@ -1431,7 +1614,7 @@ export default function A8IotPage() {
                     </button>
                     <a
                       href="mailto:hashim@aptiveight.com?subject=Facility%20Management%20Consultation%20Inquiry"
-                      className="px-6 py-3.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+                      className="px-6 py-3.5 rounded-full bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-xs"
                     >
                       <Mail className="w-4 h-4 text-[#e30613]" />
                       <span>Email: hashim@aptiveight.com</span>
@@ -1453,7 +1636,7 @@ export default function A8IotPage() {
         <div className="space-y-0">
           
           {/* SECTION: SMART ENERGY MANAGEMENT OVERVIEW */}
-          <section id="energy-overview" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
+          <section id="energy-overview" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:from-[#070d18] dark:via-[#0b1528] dark:to-[#070d18] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
             {/* Soft decorative background glows */}
             <div className="absolute top-6 left-6 w-72 h-72 bg-red-400/10 dark:bg-red-500/10 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute bottom-6 right-6 w-80 h-80 bg-blue-400/10 dark:bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -1638,22 +1821,22 @@ export default function A8IotPage() {
             className="py-24 px-4 sm:px-6 lg:px-8 border-b border-border-color relative overflow-hidden bg-cover bg-center"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1920&q=80')" }}
           >
-            {/* Semi-transparent dark overlay for contrast */}
-            <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
-            <div className="absolute top-1/2 -left-24 w-96 h-96 bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
+            {/* Crisp neutral dark scrim so background photo stays sharp without muddy blur or blue tint */}
+            <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
+            <div className="absolute top-1/2 -left-24 w-96 h-96 bg-[#e30613]/10 dark:bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
 
             <div className="max-w-7xl mx-auto space-y-12 relative z-10">
               <Reveal3D direction="up">
                 <div className="text-center max-w-3xl mx-auto space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/20 border border-red-400/30 text-red-300 text-xs font-bold font-sans backdrop-blur-md">
-                    <TrendingUp className="w-3.5 h-3.5 text-red-400" />
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-bold font-sans shadow-sm">
+                    <TrendingUp className="w-3.5 h-3.5 text-[#e30613] dark:text-red-400" />
                     <span>Demand Shaving & Tariffs</span>
                   </div>
-                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight">
+                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight drop-shadow-sm">
                     Advanced Energy Analytics & Peak Demand Optimization
                   </h2>
                   <div className="w-12 h-1 bg-[#e30613] rounded-full mx-auto" />
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-sans">
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed font-sans">
                     Transform raw electrical power pulses into actionable intelligence, shaving maximum demand charges and optimizing operational tariffs.
                   </p>
                 </div>
@@ -1671,13 +1854,13 @@ export default function A8IotPage() {
                   const ItemIcon = item.icon;
                   return (
                     <Reveal3D key={idx} direction="up" delay={idx * 0.05}>
-                      <div className="p-6 rounded-3xl bg-slate-900/85 border border-slate-700/80 hover:border-red-500/50 shadow-xl backdrop-blur-md transition-all flex items-start gap-4 group cursor-default">
-                        <div className="w-12 h-12 rounded-2xl bg-red-500/20 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="p-6 rounded-3xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 hover:border-[#e30613]/50 shadow-lg hover:shadow-xl backdrop-blur-md transition-all flex items-start gap-4 group cursor-default">
+                        <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-500/20 border border-red-200/80 dark:border-red-500/30 text-[#e30613] dark:text-red-400 flex items-center justify-center shrink-0 shadow-xs">
                           <ItemIcon className="w-6 h-6" />
                         </div>
                         <div className="space-y-1">
-                          <h3 className="text-base font-extrabold text-white font-display">{item.title}</h3>
-                          <p className="text-xs text-slate-300 leading-relaxed font-sans">{item.desc}</p>
+                          <h3 className="text-base font-extrabold text-slate-900 dark:text-white font-display">{item.title}</h3>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-sans">{item.desc}</p>
                         </div>
                       </div>
                     </Reveal3D>
@@ -1742,22 +1925,22 @@ export default function A8IotPage() {
             className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-cover bg-center border-b border-border-color"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=1920&q=80')" }}
           >
-            {/* Semi-transparent dark overlay for contrast */}
-            <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
-            <div className="absolute top-1/2 -right-24 w-96 h-96 bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
+            {/* Crisp neutral dark scrim so background photo stays sharp without muddy blur or blue tint */}
+            <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
+            <div className="absolute top-1/2 -right-24 w-96 h-96 bg-[#e30613]/10 dark:bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
 
             <div className="max-w-5xl mx-auto space-y-12 relative z-10">
               <Reveal3D direction="up">
                 <div className="text-center max-w-3xl mx-auto space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/20 border border-red-400/30 text-red-300 text-xs font-bold font-sans backdrop-blur-md">
-                    <FileText className="w-3.5 h-3.5 text-red-400" />
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-bold font-sans shadow-sm">
+                    <FileText className="w-3.5 h-3.5 text-[#e30613] dark:text-red-400" />
                     <span>Auditable ESG Compliance</span>
                   </div>
-                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight">
+                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight drop-shadow-sm">
                     Unified Sustainability Intelligence & Carbon Accounting
                   </h2>
                   <div className="w-12 h-1 bg-[#e30613] rounded-full mx-auto" />
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-sans">
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed font-sans">
                     One-click ESG Scope 1, 2, and 3 statutory carbon accounting conforming to BCA Green Mark, ISO 50001, and GRESB frameworks.
                   </p>
                 </div>
@@ -1765,26 +1948,26 @@ export default function A8IotPage() {
 
               {/* Consultation Card */}
               <Reveal3D direction="up">
-                <div className="p-8 sm:p-12 rounded-3xl bg-slate-900/90 border border-slate-700/80 shadow-2xl space-y-8 relative overflow-hidden text-center backdrop-blur-md">
+                <div className="p-8 sm:p-12 rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-red-100 dark:border-slate-700/80 shadow-xl dark:shadow-2xl space-y-8 relative overflow-hidden text-center backdrop-blur-md">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">On-Site Energy & Tariff Audit</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">On-Site Energy & Tariff Audit</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         Full switchboard load profiling, power factor review, and utility tariff structure assessment.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">Sub-Meter Infrastructure Blueprint</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">Sub-Meter Infrastructure Blueprint</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         Class 0.2S meter architecture design ensuring 100% compliance with Green Mark statutory requirements.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">Decarbonization ROI Model</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">Decarbonization ROI Model</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         Detailed financial payback model projecting peak demand savings and grant qualification timelines.
                       </p>
                     </div>
@@ -1801,7 +1984,7 @@ export default function A8IotPage() {
                     </button>
                     <a
                       href="mailto:hashim@aptiveight.com?subject=Energy%20Management%20Consultation%20Inquiry"
-                      className="px-6 py-3.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+                      className="px-6 py-3.5 rounded-full bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-xs"
                     >
                       <Mail className="w-4 h-4 text-[#e30613]" />
                       <span>Email: hashim@aptiveight.com</span>
@@ -1823,7 +2006,7 @@ export default function A8IotPage() {
         <div className="space-y-0">
           
           {/* SECTION: SMART SPACE MANAGEMENT OVERVIEW */}
-          <section id="space-overview" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
+          <section id="space-overview" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:from-[#070d18] dark:via-[#0b1528] dark:to-[#070d18] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
             {/* Soft decorative background glows */}
             <div className="absolute top-6 left-6 w-72 h-72 bg-red-400/10 dark:bg-red-500/10 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute bottom-6 right-6 w-80 h-80 bg-blue-400/10 dark:bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -1960,22 +2143,22 @@ export default function A8IotPage() {
             className="py-24 px-4 sm:px-6 lg:px-8 border-b border-border-color relative overflow-hidden bg-cover bg-center"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80')" }}
           >
-            {/* Semi-transparent dark overlay for contrast */}
-            <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
-            <div className="absolute top-1/2 -left-24 w-96 h-96 bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
+            {/* Crisp neutral dark scrim so background photo stays sharp without muddy blur or blue tint */}
+            <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
+            <div className="absolute top-1/2 -left-24 w-96 h-96 bg-[#e30613]/10 dark:bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
 
             <div className="max-w-7xl mx-auto space-y-12 relative z-10">
               <Reveal3D direction="up">
                 <div className="text-center max-w-3xl mx-auto space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/20 border border-red-400/30 text-red-300 text-xs font-bold font-sans backdrop-blur-md">
-                    <Users className="w-3.5 h-3.5 text-red-400" />
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-bold font-sans shadow-sm">
+                    <Users className="w-3.5 h-3.5 text-[#e30613] dark:text-red-400" />
                     <span>Presence & Density Sensing</span>
                   </div>
-                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight">
+                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight drop-shadow-sm">
                     High-Precision Real-Time Occupancy Monitoring
                   </h2>
                   <div className="w-12 h-1 bg-[#e30613] rounded-full mx-auto" />
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-sans">
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed font-sans">
                     Ultra-low-power wireless sensors detecting true human presence across workstations, collaboration pods, and amenities with zero privacy infringement.
                   </p>
                 </div>
@@ -1993,13 +2176,13 @@ export default function A8IotPage() {
                   const ItemIcon = item.icon;
                   return (
                     <Reveal3D key={idx} direction="up" delay={idx * 0.05}>
-                      <div className="p-6 rounded-3xl bg-slate-900/85 border border-slate-700/80 hover:border-red-500/50 shadow-xl backdrop-blur-md transition-all flex items-start gap-4 group cursor-default">
-                        <div className="w-12 h-12 rounded-2xl bg-red-500/20 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="p-6 rounded-3xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 hover:border-[#e30613]/50 shadow-lg hover:shadow-xl backdrop-blur-md transition-all flex items-start gap-4 group cursor-default">
+                        <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-500/20 border border-red-200/80 dark:border-red-500/30 text-[#e30613] dark:text-red-400 flex items-center justify-center shrink-0 shadow-xs">
                           <ItemIcon className="w-6 h-6" />
                         </div>
                         <div className="space-y-1">
-                          <h3 className="text-base font-extrabold text-white font-display">{item.title}</h3>
-                          <p className="text-xs text-slate-300 leading-relaxed font-sans">{item.desc}</p>
+                          <h3 className="text-base font-extrabold text-slate-900 dark:text-white font-display">{item.title}</h3>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-sans">{item.desc}</p>
                         </div>
                       </div>
                     </Reveal3D>
@@ -2112,22 +2295,22 @@ export default function A8IotPage() {
             className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-cover bg-center border-b border-border-color"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80')" }}
           >
-            {/* Semi-transparent dark overlay for contrast */}
-            <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
-            <div className="absolute top-1/2 -right-24 w-96 h-96 bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
+            {/* Crisp neutral dark scrim so background photo stays sharp without muddy blur or blue tint */}
+            <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
+            <div className="absolute top-1/2 -right-24 w-96 h-96 bg-[#e30613]/10 dark:bg-red-500/15 rounded-full blur-3xl pointer-events-none z-0" />
 
             <div className="max-w-5xl mx-auto space-y-12 relative z-10">
               <Reveal3D direction="up">
                 <div className="text-center max-w-3xl mx-auto space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/20 border border-red-400/30 text-red-300 text-xs font-bold font-sans backdrop-blur-md">
-                    <Server className="w-3.5 h-3.5 text-red-400" />
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-bold font-sans shadow-sm">
+                    <Server className="w-3.5 h-3.5 text-[#e30613] dark:text-red-400" />
                     <span>Portfolio Spatial Command</span>
                   </div>
-                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight">
+                  <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight drop-shadow-sm">
                     Centralized Space Intelligence & Real Estate Planning
                   </h2>
                   <div className="w-12 h-1 bg-[#e30613] rounded-full mx-auto" />
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-sans">
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed font-sans">
                     Unify multi-building real estate portfolio occupancy, hybrid workplace metrics, and schedule an on-site workplace audit.
                   </p>
                 </div>
@@ -2135,26 +2318,26 @@ export default function A8IotPage() {
 
               {/* Consultation Card */}
               <Reveal3D direction="up">
-                <div className="p-8 sm:p-12 rounded-3xl bg-slate-900/90 border border-slate-700/80 shadow-2xl space-y-8 relative overflow-hidden text-center backdrop-blur-md">
+                <div className="p-8 sm:p-12 rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-red-100 dark:border-slate-700/80 shadow-xl dark:shadow-2xl space-y-8 relative overflow-hidden text-center backdrop-blur-md">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">Workplace Utilization Audit</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">Workplace Utilization Audit</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         Full assessment of corporate floorplans, desk assignments, and meeting room ghost booking rates.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">Sensorized Pilot Floor Blueprint</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">Sensorized Pilot Floor Blueprint</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         Non-invasive wireless PIR and mmWave sensor mapping ensuring zero IT network dependencies.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 shadow-xs space-y-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <h4 className="text-xs sm:text-sm font-bold text-white font-display">Real Estate Right-Sizing ROI</h4>
-                      <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700/80 shadow-xs space-y-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">Real Estate Right-Sizing ROI</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                         Data-backed financial model projecting annual lease savings and desk sharing optimization.
                       </p>
                     </div>
@@ -2171,7 +2354,7 @@ export default function A8IotPage() {
                     </button>
                     <a
                       href="mailto:hashim@aptiveight.com?subject=Space%20Management%20Consultation%20Inquiry"
-                      className="px-6 py-3.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+                      className="px-6 py-3.5 rounded-full bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-xs"
                     >
                       <Mail className="w-4 h-4 text-[#e30613]" />
                       <span>Email: hashim@aptiveight.com</span>
@@ -2241,6 +2424,25 @@ export default function A8IotPage() {
           </div>
         </div>
       </section>
+
+      {/* Sticky Bottom-Right Floating CTA (Portaled directly to document.body, never overlaps footer) */}
+      {createPortal(
+        <div
+          className="fixed right-6 z-[9990] transition-all duration-150"
+          style={{ bottom: `${bottomOffset}px` }}
+        >
+          <button
+            type="button"
+            onClick={() => setIsLeadModalOpen(true)}
+            className="flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-[#e30613] via-red-600 to-amber-600 hover:from-[#c20510] hover:to-amber-700 text-white font-extrabold text-xs uppercase tracking-wider shadow-2xl shadow-red-600/40 hover:scale-105 active:scale-95 transition-all cursor-pointer group"
+          >
+            <span className="w-2.5 h-2.5 rounded-full bg-white animate-ping" />
+            <span>Request IoT Demo</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </button>
+        </div>,
+        document.body
+      )}
 
       {/* Embedded Lead Capture Modal for direct IoT consultation submission */}
       <A8IotLeadForm

@@ -20,6 +20,10 @@ export default function A8CmmsLeadForm({
         return 'Page 2 — Features & 18 Enterprise Modules';
       case 3:
         return 'Page 3 — Integrated Solutions & FAQ';
+      case 4:
+        return 'Page 4 — Maintenance Management & Workflows';
+      case 5:
+        return 'Page 5 — Asset Performance, Analytics & Business Benefits';
       default:
         return 'Page 1 — Main Overview & Strategic ROI';
     }

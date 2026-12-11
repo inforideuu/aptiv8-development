@@ -103,17 +103,17 @@ export default function SmartLightingPage() {
 
       {/* SLIDE 1: CORE TECHNOLOGY: LMZ2 SENSOR */}
       <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-bg-primary border-b border-border-color relative overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#e30613]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-7xl mx-auto space-y-12 relative z-10">
           
           <Reveal3D direction="up">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-mono font-bold uppercase tracking-widest shadow-sm">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/80 dark:bg-red-500/15 border border-red-200 dark:border-red-500/20 text-[#e30613] dark:text-red-400 text-xs font-mono font-bold uppercase tracking-widest shadow-sm">
                 <Cpu className="w-3.5 h-3.5" />
                 <span>Patented Technology</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
-                Core Technology: <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-[#e30613]">LMZ2 Sensor</span>
+                Core Technology: <span className="text-[#e30613]">LMZ2 Sensor</span>
               </h2>
             </div>
           </Reveal3D>
@@ -197,20 +197,20 @@ export default function SmartLightingPage() {
         className="py-24 px-4 sm:px-6 lg:px-8 border-b border-border-color relative overflow-hidden bg-cover bg-center"
         style={{ backgroundImage: "url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80')" }}
       >
-        {/* Semi-transparent overlay for contrast */}
-        <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
-        <div className="absolute top-1/2 -left-24 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none z-0" />
+        {/* Crisp neutral dark scrim so background image stays sharp without muddy blur or blue tint */}
+        <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
+        <div className="absolute top-1/2 -left-24 w-96 h-96 bg-[#e30613]/15 rounded-full blur-3xl pointer-events-none z-0" />
         
         <div className="max-w-7xl mx-auto space-y-12 relative z-10">
           
           <Reveal3D direction="up">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-mono font-bold uppercase tracking-widest shadow-sm backdrop-blur-md">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-mono font-bold uppercase tracking-widest shadow-sm">
                 <Layers className="w-3.5 h-3.5" />
                 <span>Architecture</span>
               </div>
-              <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight">
-                System Architecture with <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-300">LMZ2 Software</span>
+              <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight leading-tight drop-shadow-sm">
+                System Architecture with <span className="text-[#ff4d58]">LMZ2 Software</span>
               </h2>
             </div>
           </Reveal3D>
@@ -219,8 +219,8 @@ export default function SmartLightingPage() {
             {/* Left Sample Image Card */}
             <div className="lg:col-span-5 order-2 lg:order-1">
               <Reveal3D direction="right">
-                <div className="p-2 rounded-3xl bg-gradient-to-b from-blue-400/40 via-slate-700/40 to-slate-900/60 shadow-2xl backdrop-blur-md border border-white/10">
-                  <div className="rounded-2xl overflow-hidden shadow-2xl bg-slate-900">
+                <div className="p-2 rounded-3xl bg-gradient-to-b from-red-200/70 via-white to-red-100/60 dark:from-red-500/30 dark:via-slate-800/40 dark:to-slate-900/60 shadow-xl backdrop-blur-md border border-red-200/70 dark:border-white/10">
+                  <div className="rounded-2xl overflow-hidden shadow-lg bg-white dark:bg-slate-900">
                     <img 
                       src="./slide2.png" 
                       alt="System Architecture Diagram" 
@@ -236,36 +236,36 @@ export default function SmartLightingPage() {
               <Reveal3D direction="left">
                 <div className="space-y-4">
                   
-                  <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-700/80 shadow-md hover:shadow-xl hover:border-blue-400/50 transition-all duration-300 space-y-2 backdrop-blur-md">
-                    <h3 className="text-lg font-bold text-white font-display">LMZ2 Smart LED Driver & Standalone Fixture</h3>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
+                  <div className="p-6 rounded-2xl bg-white/95 dark:bg-slate-900/80 border border-red-100 dark:border-slate-700/80 shadow-md hover:shadow-xl hover:border-[#e30613]/40 transition-all duration-300 space-y-2 backdrop-blur-md">
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display">LMZ2 Smart LED Driver & Standalone Fixture</h3>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                       Standalone Smart Lighting Fixture: LMZ2 Light with embedded SG210 Bluetooth Mesh Module & LED Driver. LASM running on SG210 (Lumani Automatic Switch Mode).
                     </p>
                   </div>
 
-                  <div className="p-6 rounded-2xl bg-slate-900/85 border border-amber-500/40 shadow-md hover:shadow-xl transition-all duration-300 space-y-2.5 backdrop-blur-md">
-                    <div className="p-3 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold font-mono shadow-inner">
+                  <div className="p-6 rounded-2xl bg-white/95 dark:bg-slate-900/85 border border-red-200/80 dark:border-red-500/40 shadow-md hover:shadow-xl transition-all duration-300 space-y-2.5 backdrop-blur-md">
+                    <div className="p-3 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200/80 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-bold font-mono shadow-xs">
                       Demand Control by Client's BMS by extracting LMZ2 Activity Data
                     </div>
-                    <p className="text-xs text-slate-300 font-mono leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 font-mono leading-relaxed">
                       Via WiFi (Routers or access provided by client) -&gt; LMZ2 Gateway -&gt; Client to provide server hardware and load LMZ2 Software into their server.
                     </p>
                   </div>
 
-                  <div className="p-6 rounded-2xl bg-slate-900/85 border border-blue-500/40 shadow-md hover:shadow-xl transition-all duration-300 space-y-3 backdrop-blur-md">
-                    <ul className="text-xs sm:text-sm text-slate-200 space-y-2.5 font-medium font-sans">
+                  <div className="p-6 rounded-2xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 space-y-3 backdrop-blur-md">
+                    <ul className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 space-y-2.5 font-medium font-sans">
                       <li className="flex items-start gap-3">
-                        <CheckCircle className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                        <CheckCircle className="w-4 h-4 text-[#e30613] shrink-0 mt-0.5" />
                         <span>LMZ2 Software for your lighting management</span>
                       </li>
                       <li className="flex items-start gap-3">
-                        <CheckCircle className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                        <CheckCircle className="w-4 h-4 text-[#e30613] shrink-0 mt-0.5" />
                         <span>LMZ2 Software for BMS to extract Activity Data to enable a more granular approach to airside demand control of air conditioning systems.</span>
                       </li>
                     </ul>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-purple-950/70 border border-purple-500/40 text-xs text-purple-200 font-mono shadow-md backdrop-blur-md">
+                  <div className="p-4 rounded-2xl bg-red-50/90 dark:bg-red-950/40 border border-red-200 dark:border-red-500/30 text-xs text-[#991b1b] dark:text-red-200 font-mono font-semibold shadow-sm backdrop-blur-md">
                     Edge Computing Bluetooth Mesh Network | LMZ2 Sensor Collects Space Activity Data (Patented) | Wall switch & Remote Control / Mobile Web Interface
                   </div>
 
@@ -279,17 +279,17 @@ export default function SmartLightingPage() {
 
       {/* SLIDE 3: SIMPLE AND AFFORDABLE TO INSTALL AND MAINTAIN */}
       <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-bg-primary border-b border-border-color relative overflow-hidden">
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#e30613]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-7xl mx-auto space-y-12 relative z-10">
           
           <Reveal3D direction="up">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold uppercase tracking-widest shadow-sm">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/80 dark:bg-red-500/15 border border-red-200 dark:border-red-500/20 text-[#e30613] dark:text-red-400 text-xs font-mono font-bold uppercase tracking-widest shadow-sm">
                 <Zap className="w-3.5 h-3.5" />
                 <span>Installation & Maintenance</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
-                Simple and Affordable to <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-500">Install and Maintain</span>
+                Simple and Affordable to <span className="text-[#e30613]">Install and Maintain</span>
               </h2>
             </div>
           </Reveal3D>
@@ -564,17 +564,17 @@ export default function SmartLightingPage() {
         className="py-24 px-4 sm:px-6 lg:px-8 border-b border-border-color relative overflow-hidden bg-cover bg-center"
         style={{ backgroundImage: "url('https://images.unsplash.com/photo-1558442074-3c19857bc1dc?auto=format&fit=crop&w=1920&q=80')" }}
       >
-        <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
+        <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
         <div className="max-w-7xl mx-auto space-y-12 relative z-10">
           
           <Reveal3D direction="up">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-extrabold font-sans">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-extrabold font-sans shadow-sm">
                 <CheckCircle className="w-3.5 h-3.5" />
                 <span>Simple Implementation</span>
               </div>
-              <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight">
-                It’s as Easy as 1-2-3 to Enjoy Energy Saving on LMZ2
+              <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight drop-shadow-sm">
+                It’s as Easy as <span className="text-[#ff4d58]">1-2-3</span> to Enjoy Energy Saving on LMZ2
               </h2>
             </div>
           </Reveal3D>
@@ -582,15 +582,15 @@ export default function SmartLightingPage() {
           <div className="space-y-6 max-w-5xl mx-auto">
             {/* Step 1 */}
             <Reveal3D direction="up" delay={0.05}>
-              <div className="p-8 rounded-3xl bg-slate-900/85 border border-slate-700/80 hover:border-red-500/40 hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row items-center gap-8 shadow-lg backdrop-blur-md group">
+              <div className="p-8 rounded-3xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 hover:border-[#e30613]/50 hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row items-center gap-8 shadow-lg backdrop-blur-md group">
                 <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#e30613] to-red-500 text-white font-black text-3xl flex items-center justify-center shrink-0 shadow-lg shadow-red-500/30 group-hover:scale-105 transition-transform duration-300">
                   1
                 </div>
                 <div className="space-y-2 text-center sm:text-left flex-1">
-                  <h3 className="text-xl font-bold text-white font-display">
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white font-display">
                     Direct replacement without re-wiring (new and retrofit)
                   </h3>
-                  <p className="text-sm text-slate-300 font-sans leading-relaxed">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
                     — Fits any types of lights<br />
                     — Enjoy immediate smart lighting control and automation
                   </p>
@@ -600,12 +600,12 @@ export default function SmartLightingPage() {
 
             {/* Step 2 */}
             <Reveal3D direction="up" delay={0.1}>
-              <div className="p-8 rounded-3xl bg-slate-900/85 border border-slate-700/80 hover:border-blue-500/40 hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row items-center gap-8 shadow-lg backdrop-blur-md group">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white font-black text-3xl flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform duration-300">
+              <div className="p-8 rounded-3xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 hover:border-[#e30613]/50 hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row items-center gap-8 shadow-lg backdrop-blur-md group">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#e30613] to-red-500 text-white font-black text-3xl flex items-center justify-center shrink-0 shadow-lg shadow-red-500/30 group-hover:scale-105 transition-transform duration-300">
                   2
                 </div>
                 <div className="space-y-2 text-center sm:text-left flex-1">
-                  <h3 className="text-xl font-bold text-white font-display">
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white font-display">
                     Add Gateway for Site Lighting Management
                   </h3>
                 </div>
@@ -614,15 +614,15 @@ export default function SmartLightingPage() {
 
             {/* Step 3 */}
             <Reveal3D direction="up" delay={0.15}>
-              <div className="p-8 rounded-3xl bg-slate-900/85 border border-slate-700/80 hover:border-emerald-500/40 hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row items-center gap-8 shadow-lg backdrop-blur-md group">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-black text-3xl flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/30 group-hover:scale-105 transition-transform duration-300">
+              <div className="p-8 rounded-3xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 hover:border-[#e30613]/50 hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row items-center gap-8 shadow-lg backdrop-blur-md group">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#e30613] to-red-500 text-white font-black text-3xl flex items-center justify-center shrink-0 shadow-lg shadow-red-500/30 group-hover:scale-105 transition-transform duration-300">
                   3
                 </div>
                 <div className="space-y-2 text-center sm:text-left flex-1">
-                  <h3 className="text-xl font-bold text-white font-display">
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white font-display">
                     Install LMZ2 Software & Extract Activity Data
                   </h3>
-                  <p className="text-sm text-slate-300 font-sans leading-relaxed">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
                     • Install LMZ2 Software to have your lighting management<br />
                     • Extract Activity Data via LMZ2 Software to enable a more granular approach to airside demand control of air conditioning systems by IBMS/BMS/Smart Platforms.
                   </p>
@@ -696,17 +696,17 @@ export default function SmartLightingPage() {
         className="py-24 px-4 sm:px-6 lg:px-8 border-b border-border-color relative overflow-hidden bg-cover bg-center"
         style={{ backgroundImage: "url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1920&q=80')" }}
       >
-        <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
+        <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
         <div className="max-w-7xl mx-auto space-y-12 relative z-10">
           
           <Reveal3D direction="up">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-extrabold font-sans">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-extrabold font-sans shadow-sm">
                 <Activity className="w-3.5 h-3.5" />
                 <span>Factory Case Study</span>
               </div>
-              <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight">
-                Energy Savings of a 24 x 7 Factory using Activity Data for Air Side Demand Control
+              <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight drop-shadow-sm">
+                Energy Savings of a <span className="text-[#ff4d58]">24 x 7 Factory</span> using Activity Data for Air Side Demand Control
               </h2>
             </div>
           </Reveal3D>
@@ -714,23 +714,23 @@ export default function SmartLightingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div className="lg:col-span-7 space-y-6 flex flex-col justify-center">
               <Reveal3D direction="left" delay={0.05}>
-                <p className="text-base sm:text-xl font-bold text-white leading-relaxed">
-                  Using these simple logic, the factory saves ~ 50% in light and aircon energy
+                <p className="text-base sm:text-xl font-bold text-white leading-relaxed drop-shadow-xs">
+                  Using these simple logic, the factory saves <span className="text-[#ff4d58]">~ 50%</span> in light and aircon energy
                 </p>
               </Reveal3D>
 
               <Reveal3D direction="left" delay={0.1}>
-                <div className="space-y-4 p-6 rounded-2xl bg-slate-900/85 border border-slate-700/80 border-l-4 border-l-amber-500 shadow-xl backdrop-blur-md">
-                  <p className="text-sm sm:text-base font-semibold text-slate-200">• Light On for the High Activity Zones — (Busy | Mid-Hi Fan | &lt; 25ºC)</p>
-                  <p className="text-sm sm:text-base font-semibold text-slate-200">• Light On/Dim for Mid Activity Zones — (Sensor | Low Fan | 25ºC)</p>
-                  <p className="text-sm sm:text-base font-semibold text-slate-200">• Light Off/Dim for No Activity Zones — (Silent | Off/Low Fan | 28ºC)</p>
+                <div className="space-y-4 p-6 rounded-2xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 border-l-4 border-l-[#e30613] shadow-xl backdrop-blur-md">
+                  <p className="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-200">• Light On for the High Activity Zones — (Busy | Mid-Hi Fan | &lt; 25ºC)</p>
+                  <p className="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-200">• Light On/Dim for Mid Activity Zones — (Sensor | Low Fan | 25ºC)</p>
+                  <p className="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-200">• Light Off/Dim for No Activity Zones — (Silent | Off/Low Fan | 28ºC)</p>
                 </div>
               </Reveal3D>
             </div>
 
             <div className="lg:col-span-5 h-full flex flex-col">
               <Reveal3D direction="right" delay={0.15} className="h-full">
-                <div className="rounded-3xl overflow-hidden shadow-2xl border border-slate-700/80 h-full flex-1 flex group">
+                <div className="rounded-3xl overflow-hidden shadow-2xl border border-red-100 dark:border-slate-700/80 h-full flex-1 flex group">
                   <img 
                     src="energy_saving.png" 
                     alt="24x7 Factory Activity Data" 
@@ -825,23 +825,23 @@ export default function SmartLightingPage() {
         className="py-24 px-4 sm:px-6 lg:px-8 border-b border-border-color relative overflow-hidden bg-cover bg-center"
         style={{ backgroundImage: "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80')" }}
       >
-        <div className="absolute inset-0 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-xs pointer-events-none z-0" />
+        <div className="absolute inset-0 bg-black/55 dark:bg-black/70 pointer-events-none z-0" />
         <div className="max-w-7xl mx-auto space-y-12 relative z-10">
           
           <Reveal3D direction="up">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold font-sans">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 dark:bg-red-500/20 border border-red-200 dark:border-red-400/30 text-[#e30613] dark:text-red-300 text-xs font-extrabold font-sans shadow-sm">
                 <Layers3 className="w-3.5 h-3.5" />
                 <span>Property Insights</span>
               </div>
-              <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight">
-                Productivity Comes from Better Knowledge of Your Property
+              <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight drop-shadow-sm">
+                Productivity Comes from <span className="text-[#ff4d58]">Better Knowledge</span> of Your Property
               </h2>
-              <p className="text-sm sm:text-base text-slate-300 font-sans">
+              <p className="text-sm sm:text-base text-white/90 font-sans">
                 Example of Commercial Buildings, Hospitals, Mixed Dev, Retail & Schools
               </p>
-              <div className="p-3 rounded-2xl bg-emerald-950/90 border border-emerald-500/40 text-emerald-200 text-xs font-bold w-fit shadow-md backdrop-blur-md">
-                LMZ2’s <span className="bg-emerald-400 text-slate-950 px-2 py-0.5 rounded font-black shadow-xs">Non-privacy-intrusive</span> human presence sensors for detecting the dynamic occupant patterns
+              <div className="p-3 rounded-2xl bg-white/95 dark:bg-slate-900/90 border border-red-200 dark:border-red-500/40 text-slate-800 dark:text-red-100 text-xs font-bold w-fit shadow-md">
+                LMZ2’s <span className="bg-[#e30613] text-white px-2 py-0.5 rounded font-black shadow-xs">Non-privacy-intrusive</span> human presence sensors for detecting the dynamic occupant patterns
               </div>
             </div>
           </Reveal3D>
@@ -849,28 +849,28 @@ export default function SmartLightingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-sm font-sans">
             {/* Space Management */}
             <Reveal3D direction="up" delay={0.05}>
-              <div className="p-6 rounded-3xl bg-slate-900/85 border border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 space-y-3.5 backdrop-blur-md h-full">
-                <h3 className="font-bold text-white text-base font-display">Space Management</h3>
-                <p className="text-red-400 font-bold">• High Traffic</p>
-                <p className="text-amber-400 font-bold">• Mid Traffic</p>
-                <p className="text-emerald-400 font-bold">• No Traffic</p>
+              <div className="p-6 rounded-3xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 space-y-3.5 backdrop-blur-md h-full">
+                <h3 className="font-bold text-slate-900 dark:text-white text-base font-display">Space Management</h3>
+                <p className="text-[#e30613] font-bold">• High Traffic</p>
+                <p className="text-amber-600 dark:text-amber-400 font-bold">• Mid Traffic</p>
+                <p className="text-emerald-600 dark:text-emerald-400 font-bold">• No Traffic</p>
               </div>
             </Reveal3D>
 
             {/* ACMV Management */}
             <Reveal3D direction="up" delay={0.1}>
-              <div className="p-6 rounded-3xl bg-slate-900/85 border border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 space-y-3.5 backdrop-blur-md h-full">
-                <h3 className="font-bold text-white text-base font-display">ACMV Management</h3>
-                <p className="text-slate-300 leading-relaxed">• No Traffic— Set Point 2 degree higher | No fresh air exchange</p>
-                <p className="text-slate-300 leading-relaxed">• Mid Traffic— Low fresh air exchange</p>
+              <div className="p-6 rounded-3xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 space-y-3.5 backdrop-blur-md h-full">
+                <h3 className="font-bold text-slate-900 dark:text-white text-base font-display">ACMV Management</h3>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">• No Traffic— Set Point 2 degree higher | No fresh air exchange</p>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">• Mid Traffic— Low fresh air exchange</p>
               </div>
             </Reveal3D>
 
             {/* Benefits */}
             <Reveal3D direction="up" delay={0.15}>
-              <div className="p-6 rounded-3xl bg-slate-900/85 border border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 space-y-3.5 backdrop-blur-md h-full">
-                <h3 className="font-bold text-white text-base font-display">Benefits</h3>
-                <ul className="space-y-1.5 text-slate-300">
+              <div className="p-6 rounded-3xl bg-white/95 dark:bg-slate-900/85 border border-red-100 dark:border-slate-700/80 shadow-md hover:shadow-xl transition-all duration-300 space-y-3.5 backdrop-blur-md h-full">
+                <h3 className="font-bold text-slate-900 dark:text-white text-base font-display">Benefits</h3>
+                <ul className="space-y-1.5 text-slate-600 dark:text-slate-300">
                   <li>• Improve Space Utilization Efficiency</li>
                   <li>• Identify underused areas to repurpose or downside</li>
                   <li>• Design layout that matches user behavior</li>

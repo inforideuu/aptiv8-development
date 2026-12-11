@@ -1,23 +1,49 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
 import {
   Sparkles, CheckCircle2, ArrowRight, Smartphone, Mic, BookOpen,
   ClipboardCheck, Bot, FileText, ChevronRight, Layers, ShieldCheck,
   Zap, TrendingUp, DollarSign, Cpu, Clock, Award, Star, CheckSquare,
   Activity, MapPin, Fingerprint, History, PlusCircle, RefreshCw, Wrench,
   Globe, Bell, BarChart3, Navigation, Workflow, Shield, Monitor, Coins, Check, FileCheck, ArrowUpRight,
-  CheckCircle, Users, BarChart2, Calendar, Settings, Sparkle, ChevronDown, HelpCircle, Rocket, Leaf
+  CheckCircle, Users, BarChart2, Calendar, Settings, Sparkle, ChevronDown, HelpCircle, Rocket, Leaf, Gauge
 } from 'lucide-react';
 import Reveal3D from '../components/Reveal3D';
 import A8CmmsLeadForm from '../components/A8CmmsLeadForm';
+
+function AnimatedCmmsCounter({ start = 0, end = 0, decimals = 0, duration = 1600, prefix = '', suffix = '', trigger = false }) {
+  const [val, setVal] = React.useState(start);
+  React.useEffect(() => {
+    if (!trigger) {
+      setVal(start);
+      return;
+    }
+    let startTime = null;
+    let rafId;
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+    const step = (ts) => {
+      if (!startTime) startTime = ts;
+      const p = Math.min((ts - startTime) / duration, 1);
+      setVal(start + (end - start) * easeOut(p));
+      if (p < 1) rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [trigger, start, end, duration]);
+  return <>{prefix}{val.toFixed(decimals)}{suffix}</>;
+}
 
 export default function A8CmmsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialPage = parseInt(searchParams.get('page'), 10) || 1;
   const [activePage, setActivePageState] = React.useState(initialPage);
   const [isLeadModalOpen, setIsLeadModalOpen] = React.useState(false);
+  const page5MetricsRef = React.useRef(null);
+  const isPage5MetricsInView = useInView(page5MetricsRef, { amount: 0.3 });
+  const page5HealthRef = React.useRef(null);
+  const isPage5HealthInView = useInView(page5HealthRef, { amount: 0.3 });
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -192,6 +218,16 @@ export default function A8CmmsPage() {
   ];
 
   const [expandedFeatures, setExpandedFeatures] = React.useState({});
+  const [woSimStep, setWoSimStep] = React.useState(0);
+
+  // Continuous GIF-like auto-looping simulation for Page 4 Work Order workflow
+  React.useEffect(() => {
+    if (activePage !== 4) return;
+    const timer = setInterval(() => {
+      setWoSimStep((prev) => (prev + 1) % 4);
+    }, 2400);
+    return () => clearInterval(timer);
+  }, [activePage]);
 
   const toggleFeatureExpand = (idx) => {
     setExpandedFeatures(prev => ({
@@ -254,40 +290,31 @@ export default function A8CmmsPage() {
               {activePage === 1 && 'Page 1 — Main Overview'}
               {activePage === 2 && 'Page 2 — Features & Capabilities'}
               {activePage === 3 && 'Page 3 — Integrated Solutions & FAQ'}
+              {activePage === 4 && 'Page 4 — Maintenance Management & Workflows'}
+              {activePage === 5 && 'Page 5 — Asset Performance & Analytics'}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActivePage(1)}
-              className={`px-5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 ${activePage === 1
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 1, label: 'Page 1' },
+              { id: 2, label: 'Page 2' },
+              { id: 3, label: 'Page 3' },
+              { id: 4, label: 'Page 4' },
+              { id: 5, label: 'Page 5' },
+            ].map((p) => (
+              <button
+                key={p.id}
+                onClick={() => setActivePage(p.id)}
+                className={`px-4 sm:px-5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 cursor-pointer ${activePage === p.id
                   ? 'bg-[#e30613] text-white shadow-lg shadow-red-500/30'
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-400 dark:border-transparent dark:hover:bg-slate-700 dark:hover:text-white'
-                }`}
-            >
-              <span>Page 1</span>
-              {activePage === 1 && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />}
-            </button>
-            <button
-              onClick={() => setActivePage(2)}
-              className={`px-5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 ${activePage === 2
-                  ? 'bg-[#e30613] text-white shadow-lg shadow-red-500/30'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-400 dark:border-transparent dark:hover:bg-slate-700 dark:hover:text-white'
-                }`}
-            >
-              <span>Page 2</span>
-              {activePage === 2 && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />}
-            </button>
-            <button
-              onClick={() => setActivePage(3)}
-              className={`px-5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 ${activePage === 3
-                  ? 'bg-[#e30613] text-white shadow-lg shadow-red-500/30'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-400 dark:border-transparent dark:hover:bg-slate-700 dark:hover:text-white'
-                }`}
-            >
-              <span>Page 3</span>
-              {activePage === 3 && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />}
-            </button>
+                  }`}
+              >
+                <span>{p.label}</span>
+                {activePage === p.id && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />}
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -297,7 +324,7 @@ export default function A8CmmsPage() {
         <>
 
           {/* SECTION 1: TOUCHING THE BASICS OF CMMS SOFTWARE (MATCHING IMAGE DESIGN EXACTLY) */}
-          <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
+          <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f5f8ff] via-[#f9fbff] to-[#f4f7ff] dark:from-[#070d18] dark:via-[#0b1528] dark:to-[#070d18] dark:bg-[#070d18] text-slate-900 dark:text-white relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800">
             {/* Soft decorative background dots / radial glows */}
             <div className="absolute top-6 left-6 w-72 h-72 bg-red-400/10 dark:bg-red-500/10 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute bottom-6 right-6 w-80 h-80 bg-blue-400/10 dark:bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -471,7 +498,7 @@ export default function A8CmmsPage() {
                     </div>
                     <span className="w-12 sm:w-16 h-[1.5px] bg-[#e30613]" />
                   </div>
-                  
+
                   <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
                     The Robust Features of <span className="text-[#e30613]">CMMS</span>
                   </h2>
@@ -613,7 +640,7 @@ export default function A8CmmsPage() {
                 ].map((item, idx) => {
                   const IconComp = item.icon;
                   const isExpanded = !!expandedFeatures[idx];
-                  
+
                   return (
                     <Reveal3D key={idx} direction="up" delay={0.03 * idx}>
                       <div className="h-full rounded-3xl bg-white/90 dark:bg-[#0b1528]/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/80 transition-all duration-500 flex flex-col justify-between group shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_20px_45px_rgba(227,6,19,0.15)] dark:hover:shadow-[0_20px_45px_rgba(255,59,71,0.2)] hover:border-[#e30613]/50 hover:-translate-y-1.5 overflow-hidden relative">
@@ -641,9 +668,8 @@ export default function A8CmmsPage() {
                             <h3 className="text-base font-extrabold text-slate-900 dark:text-white font-display leading-tight group-hover:text-[#e30613] transition-colors">
                               {item.title}
                             </h3>
-                            <div className={`space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-sans whitespace-pre-line ${
-                              isExpanded ? '' : 'line-clamp-3'
-                            }`}>
+                            <div className={`space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-sans whitespace-pre-line ${isExpanded ? '' : 'line-clamp-3'
+                              }`}>
                               {item.desc}
                             </div>
                           </div>
@@ -731,7 +757,7 @@ export default function A8CmmsPage() {
                   return (
                     <Reveal3D key={sol.id} direction="up" delay={0.05 * index}>
                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                        
+
                         {/* Text Content Card */}
                         <div className={`lg:col-span-6 space-y-6 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
                           <div className="p-8 sm:p-10 rounded-3xl bg-white/90 dark:bg-[#0b1528]/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/80 shadow-xl relative overflow-hidden group hover:border-[#e30613]/40 transition-all duration-500">
@@ -931,11 +957,1103 @@ export default function A8CmmsPage() {
                 <span>Request Compatibility & IoT Audit</span>
               </button>
               <button
-                onClick={() => setActivePage(1)}
+                onClick={() => setActivePage(4)}
                 className="px-6 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer"
               >
-                <span>Page 1 — Main Overview</span>
+                <span>Page 4 — Maintenance Management &amp; Workflows →</span>
               </button>
+            </div>
+          </section>
+        </>
+      ) : activePage === 4 ? (
+        /* PAGE 4 CONTENT: CMMS MAINTENANCE MANAGEMENT & WORKFLOWS */
+        <>
+          {/* SECTION 1: COMPLETE MAINTENANCE MANAGEMENT WITH A8 CMMS */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white via-red-50/35 to-white dark:from-[#070d18] dark:via-[#0b1528] dark:to-[#070d18] border-b border-border-color relative overflow-hidden">
+            <div className="absolute top-12 right-12 w-72 h-72 bg-[#e30613]/8 rounded-full blur-3xl pointer-events-none" />
+            <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div className="lg:col-span-6 space-y-6">
+                  <Reveal3D direction="up">
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/90 dark:bg-red-950/40 border border-red-200 dark:border-red-500/20 text-[#e30613] text-xs font-bold font-sans">
+                      <Wrench className="w-3.5 h-3.5" />
+                      <span>Page 4 • End-to-End Maintenance Workflows</span>
+                    </div>
+                  </Reveal3D>
+
+                  <Reveal3D direction="up" delay={0.05}>
+                    <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
+                      Complete Maintenance Management with <span className="text-[#e30613]">A8 CMMS</span>
+                    </h2>
+                  </Reveal3D>
+
+                  <Reveal3D direction="up" delay={0.1}>
+                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
+                      Unify every maintenance discipline—from planned preventive inspections and emergency breakdown recovery to tenant request intake and work order closure—inside one cohesive, mobile-first command platform.
+                    </p>
+                  </Reveal3D>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+                    {[
+                      { title: 'Work Order Control', desc: 'Digital dispatch, LOTO safety & SLA tracking', icon: ClipboardCheck },
+                      { title: 'Preventive Scheduling', desc: 'Calendar, runtime & IoT-triggered PMs', icon: Calendar },
+                      { title: 'Breakdown Recovery', desc: 'Rapid triage, escalation & root-cause FMEA', icon: Zap },
+                      { title: 'Request Intake Portal', desc: 'QR scan, mobile app & tenant service desk', icon: Bell },
+                    ].map((pillar) => {
+                      const PIcon = pillar.icon;
+                      return (
+                        <div key={pillar.title} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-sm flex items-start gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-500/15 text-[#e30613] flex items-center justify-center shrink-0">
+                            <PIcon className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white font-display">{pillar.title}</h4>
+                            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">{pillar.desc}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Section 1 New Image */}
+                <div className="lg:col-span-6">
+                  <Reveal3D direction="left" delay={0.12}>
+                    <div className="relative rounded-3xl overflow-hidden border border-red-100 dark:border-slate-800 shadow-2xl bg-white dark:bg-slate-900 group">
+                      <img
+                        src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1200&q=80"
+                        alt="Complete Maintenance Management with A8 CMMS"
+                        className="w-full h-[340px] sm:h-[420px] object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <div className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-red-100 dark:border-slate-700 shadow-lg flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="text-xs font-mono font-bold text-slate-900 dark:text-white">
+                            UNIFIED CMMS COMMAND HUB
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-mono font-bold text-[#e30613]">
+                          99.4% SLA Compliance
+                        </span>
+                      </div>
+                    </div>
+                  </Reveal3D>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 2: WORK ORDER MANAGEMENT SYSTEM */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-slate-50/70 dark:bg-bg-secondary border-b border-border-color relative overflow-hidden">
+            <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+              <Reveal3D direction="up">
+                <div className="text-center max-w-3xl mx-auto space-y-3">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/90 dark:bg-red-950/40 text-[#e30613] text-xs font-bold font-sans">
+                    <Workflow className="w-3.5 h-3.5" />
+                    <span>Section 02 • Execution Engine</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight">
+                    Work Order <span className="text-[#e30613]">Management System</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-sans">
+                    Standardize every job from creation to sign-off with automated priority routing, technician mobile checklists, spare-parts reservation, and digital proof of completion.
+                  </p>
+                </div>
+              </Reveal3D>
+
+              {/* Continuous GIF-Like Auto-Looping CMMS Work Order Simulation */}
+              <Reveal3D direction="up" delay={0.08}>
+                <div className="relative p-5 sm:p-8 rounded-3xl bg-white dark:bg-slate-950 border border-red-200/80 dark:border-slate-800 shadow-[0_20px_50px_rgba(227,6,19,0.08)] dark:shadow-2xl overflow-hidden">
+                  {/* Subtle Architectural Dot Grid */}
+                  <div className="absolute inset-0 bg-[radial-gradient(#fca5a5_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:18px_18px] opacity-30 pointer-events-none" />
+
+                  <div className="relative z-10 space-y-6">
+                    {/* Top Live Simulation Bar + Continuous Progress Track */}
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#e30613] animate-ping" />
+                          Live A8 CMMS Work Order Simulation
+                        </span>
+                        <span className="text-[11px] font-mono font-bold text-[#e30613] bg-red-50 dark:bg-red-500/10 px-3 py-0.5 rounded-full border border-red-200 dark:border-red-500/20">
+                          AUTO-LOOPING DEMO • {['01 ALERT', '02 DISPATCH', '03 EXECUTE', '04 CLOSED'][woSimStep]}
+                        </span>
+                      </div>
+
+                      {/* 4-Stage Animated Stepper Bar */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {[
+                          { idx: 0, label: '01 • IoT / QR Trigger' },
+                          { idx: 1, label: '02 • Auto-Dispatch' },
+                          { idx: 2, label: '03 • Mobile Checklist' },
+                          { idx: 3, label: '04 • QA & SLA Closed' },
+                        ].map((s) => {
+                          const isActive = woSimStep === s.idx;
+                          const isDone = woSimStep > s.idx;
+                          return (
+                            <button
+                              key={s.idx}
+                              type="button"
+                              onClick={() => setWoSimStep(s.idx)}
+                              className={`relative overflow-hidden px-3 py-2 rounded-xl text-[11px] font-mono font-bold text-left border transition-all cursor-pointer ${isActive
+                                ? 'bg-[#e30613] text-white border-[#e30613] shadow-md shadow-red-500/25'
+                                : isDone
+                                  ? 'bg-red-50 dark:bg-red-500/15 text-[#e30613] border-red-200 dark:border-red-500/30'
+                                  : 'bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                                }`}
+                            >
+                              <span className="relative z-10">{s.label}</span>
+                              {isActive && (
+                                <motion.div
+                                  key={`bar-${woSimStep}`}
+                                  initial={{ width: '0%' }}
+                                  animate={{ width: '100%' }}
+                                  transition={{ duration: 2.35, ease: 'linear' }}
+                                  className="absolute bottom-0 left-0 h-1 bg-white/70"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Split Live Screen Simulation (Desktop Command Ticket + Mobile Field Execution) */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                      {/* Left: Live Work Order Command Ticket */}
+                      <div className="lg:col-span-7 p-5 rounded-2xl bg-red-50/40 dark:bg-slate-900/90 border border-red-100 dark:border-slate-800 flex flex-col justify-between space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-red-100 dark:border-slate-800 pb-3">
+                          <div className="flex items-center gap-2.5">
+                            <span className="px-2.5 py-1 rounded-lg bg-[#e30613] text-white font-mono text-xs font-bold">
+                              WO-8842
+                            </span>
+                            <span className="text-sm font-extrabold text-slate-900 dark:text-white font-display">
+                              Chiller Plant #01 • Bearing &amp; ΔT Inspection
+                            </span>
+                          </div>
+                          <motion.span
+                            key={`status-${woSimStep}`}
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase ${woSimStep === 3
+                              ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200'
+                              : 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200'
+                              }`}
+                          >
+                            {woSimStep === 0 && 'NEW • P1 CRITICAL'}
+                            {woSimStep === 1 && 'DISPATCHED • PARTS LOCKED'}
+                            {woSimStep === 2 && 'IN PROGRESS • ON SITE'}
+                            {woSimStep === 3 && 'COMPLETED • SLA MET (42m)'}
+                          </motion.span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <div className={`p-3 rounded-xl border transition-all duration-300 ${woSimStep >= 0 ? 'bg-white dark:bg-slate-800 border-red-200 dark:border-slate-700 shadow-xs' : 'opacity-40'}`}>
+                            <div className="text-[10px] font-mono text-slate-500 uppercase">Trigger Source</div>
+                            <div className="text-xs font-bold text-slate-900 dark:text-white mt-1">IoT Condenser ΔT +0.9°C</div>
+                          </div>
+                          <div className={`p-3 rounded-xl border transition-all duration-300 ${woSimStep >= 1 ? 'bg-white dark:bg-slate-800 border-red-200 dark:border-slate-700 shadow-xs' : 'bg-slate-50/50 dark:bg-slate-900/40 border-slate-200/50 opacity-45'}`}>
+                            <div className="text-[10px] font-mono text-slate-500 uppercase">Assigned Tech</div>
+                            <div className="text-xs font-bold text-slate-900 dark:text-white mt-1">
+                              {woSimStep >= 1 ? 'Marcus Lim (HVAC Lead)' : 'Matching skillset...'}
+                            </div>
+                          </div>
+                          <div className={`p-3 rounded-xl border transition-all duration-300 ${woSimStep >= 1 ? 'bg-white dark:bg-slate-800 border-red-200 dark:border-slate-700 shadow-xs' : 'bg-slate-50/50 dark:bg-slate-900/40 border-slate-200/50 opacity-45'}`}>
+                            <div className="text-[10px] font-mono text-slate-500 uppercase">Spare Parts</div>
+                            <div className="text-xs font-bold text-slate-900 dark:text-white mt-1">
+                              {woSimStep >= 1 ? 'SKF-6312 • Bin B-14' : 'Checking MRO stock...'}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Animated Live Activity Feed */}
+                        <div className="p-3.5 rounded-xl bg-white dark:bg-slate-800/80 border border-red-100 dark:border-slate-700 space-y-1.5 font-mono text-[11px]">
+                          <div className="text-[10px] uppercase font-bold text-[#e30613]">Real-Time Activity Stream</div>
+                          <div className="text-slate-700 dark:text-slate-200">
+                            {woSimStep === 0 && '• [00:00] Anomaly detected on CHW-PLANT-L1 → Auto-created WO-8842'}
+                            {woSimStep === 1 && '• [00:08] Push notification sent to Marcus Lim + SKF-6312 reserved'}
+                            {woSimStep === 2 && '• [00:24] Technician scanned QR tag on-site → Executing LOTO & SOP'}
+                            {woSimStep === 3 && '• [00:42] Photo proof uploaded, supervisor signed off → MTTR updated'}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right: Auto-Ticking Mobile Field Checklist Frame */}
+                      <div className="lg:col-span-5 p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-red-200/80 dark:border-slate-700 shadow-lg flex flex-col justify-between space-y-4">
+                        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                          <div className="flex items-center gap-2">
+                            <Smartphone className="w-4 h-4 text-[#e30613]" />
+                            <span className="text-xs font-extrabold text-slate-900 dark:text-white font-display">
+                              A8 Mobile Field App
+                            </span>
+                          </div>
+                          <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                            SYNCED
+                          </span>
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {[
+                            { text: 'LOTO Safety & Permit Verified', activeAt: 2 },
+                            { text: 'Bearing Inspected & Lubricated', activeAt: 2 },
+                            { text: 'Thermal & Vibration Log Uploaded', activeAt: 3 },
+                            { text: 'Supervisor QA Digital Sign-Off', activeAt: 3 },
+                          ].map((chk, idx) => {
+                            const checked = woSimStep >= chk.activeAt;
+                            return (
+                              <motion.div
+                                key={chk.text}
+                                animate={{
+                                  scale: checked && woSimStep === chk.activeAt ? [1, 1.02, 1] : 1
+                                }}
+                                transition={{ duration: 0.4 }}
+                                className={`p-3 rounded-xl border flex items-center justify-between gap-2 text-xs transition-all duration-300 ${checked
+                                  ? 'bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-slate-900 dark:text-white font-semibold'
+                                  : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-400'
+                                  }`}
+                              >
+                                <span>{chk.text}</span>
+                                <CheckCircle2 className={`w-4 h-4 shrink-0 ${checked ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-300 dark:text-slate-600'}`} />
+                              </motion.div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Reveal3D>
+
+              {/* Section 2 Image + Feature Highlights */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-6">
+                  <div className="rounded-3xl overflow-hidden border border-red-100 dark:border-slate-800 shadow-xl bg-white dark:bg-slate-900">
+                    <img
+                      src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=80"
+                      alt="Work Order Management System"
+                      className="w-full h-72 sm:h-80 object-cover"
+                    />
+                  </div>
+                </div>
+                <div className="lg:col-span-6 space-y-3.5">
+                  {[
+                    { title: 'Dynamic Priority & SLA Timers', desc: 'Color-coded P1–P4 urgency tiers with live countdown alerts before SLA breach.' },
+                    { title: 'Digital Permit-to-Work & LOTO Safety', desc: 'Enforces mandatory safety sign-offs and lockout verification before job start.' },
+                    { title: 'Labor, Material & Vendor Cost Tracking', desc: 'Captures exact wrench time, inventory consumed, and contractor invoices per asset.' },
+                  ].map((item) => (
+                    <div key={item.title} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-sm flex items-start gap-3.5">
+                      <CheckCircle2 className="w-5 h-5 text-[#e30613] shrink-0 mt-0.5" />
+                      <div>
+                        <h4 className="text-sm font-extrabold text-slate-900 dark:text-white font-display">{item.title}</h4>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 3: PREVENTIVE MAINTENANCE PLANNING & SCHEDULING */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-bg-primary border-b border-border-color relative overflow-hidden">
+            <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+              <Reveal3D direction="up">
+                <div className="text-center max-w-3xl mx-auto space-y-3">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/90 dark:bg-red-950/40 text-[#e30613] text-xs font-bold font-sans">
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Section 03 • Proactive Asset Reliability</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight">
+                    Preventive Maintenance <span className="text-[#e30613]">Planning &amp; Scheduling</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-sans">
+                    Eliminate surprise failures with multi-trigger PM plans that balance technician workload, spare parts availability, and statutory compliance.
+                  </p>
+                </div>
+              </Reveal3D>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                {/* Left: Responsive PM Multi-Trigger Architecture Diagram */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="p-6 rounded-3xl bg-red-50/40 dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-lg space-y-5">
+                    <div className="flex items-center justify-between border-b border-red-100 dark:border-slate-800 pb-3">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                        Smart PM Trigger Matrix
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        AUTO-SCHEDULED
+                      </span>
+                    </div>
+
+                    {/* 3 Trigger Inputs -> Central Scheduler -> Balanced Output */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {[
+                        { title: 'Time / Calendar', sub: 'Weekly, Monthly, Statutory BCA', icon: Calendar },
+                        { title: 'Runtime / Meter', sub: 'Operating Hours & Cycle Counts', icon: Gauge },
+                        { title: 'IoT Condition', sub: 'Vibration, Temp & ΔT Thresholds', icon: Activity },
+                      ].map((trig) => {
+                        const TIcon = trig.icon;
+                        return (
+                          <div key={trig.title} className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-red-100 dark:border-slate-700 text-center space-y-1.5 shadow-xs">
+                            <div className="w-8 h-8 mx-auto rounded-xl bg-red-50 dark:bg-red-500/15 text-[#e30613] flex items-center justify-center">
+                              <TIcon className="w-4 h-4" />
+                            </div>
+                            <div className="text-xs font-extrabold text-slate-900 dark:text-white">{trig.title}</div>
+                            <div className="text-[10px] text-slate-500 dark:text-slate-400">{trig.sub}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex justify-center">
+                      <div className="px-4 py-1.5 rounded-full bg-[#e30613] text-white text-[11px] font-mono font-bold shadow-md flex items-center gap-2">
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" style={{ animationDuration: '6s' }} />
+                        <span>A8 PM Engine • Resource &amp; Parts Leveling</span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-red-100 dark:border-slate-700 flex items-center gap-3">
+                        <CheckSquare className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <div>
+                          <div className="text-xs font-bold text-slate-900 dark:text-white">Balanced Crew Gantt Calendar</div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400">Prevents technician overload &amp; overtime</div>
+                        </div>
+                      </div>
+                      <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-red-100 dark:border-slate-700 flex items-center gap-3">
+                        <Award className="w-5 h-5 text-[#e30613] shrink-0" />
+                        <div>
+                          <div className="text-xs font-bold text-slate-900 dark:text-white">100% Statutory Audit Trail</div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400">Stamped PM checklists &amp; calibration logs</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: Section 3 New Image */}
+                <div className="lg:col-span-5">
+                  <div className="rounded-3xl overflow-hidden border border-red-100 dark:border-slate-800 shadow-xl bg-white dark:bg-slate-900">
+                    <img
+                      src="https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1200&q=80"
+                      alt="Preventive Maintenance Planning & Scheduling"
+                      className="w-full h-80 sm:h-96 object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 4: CORRECTIVE & BREAKDOWN MAINTENANCE MANAGEMENT */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-slate-50/70 dark:bg-bg-secondary border-b border-border-color relative overflow-hidden">
+            <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+              <Reveal3D direction="up">
+                <div className="text-center max-w-3xl mx-auto space-y-3">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/90 dark:bg-red-950/40 text-[#e30613] text-xs font-bold font-sans">
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>Section 04 • Rapid Fault Recovery</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight">
+                    Corrective &amp; <span className="text-[#e30613]">Breakdown Maintenance</span> Management
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-sans">
+                    When critical assets trip or degrade unexpectedly, A8 CMMS compresses Mean Time To Repair (MTTR) with instant escalation, fault history lookup, and automated root-cause capture.
+                  </p>
+                </div>
+              </Reveal3D>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                {/* Left: Section 4 New Image */}
+                <div className="lg:col-span-5">
+                  <div className="rounded-3xl overflow-hidden border border-red-100 dark:border-slate-800 shadow-xl bg-white dark:bg-slate-900">
+                    <img
+                      src="https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&w=1200&q=80"
+                      alt="Corrective & Breakdown Maintenance Management"
+                      className="w-full h-80 sm:h-96 object-cover"
+                    />
+                  </div>
+                </div>
+
+                {/* Right: Responsive Breakdown Escalation & MTTR Diagram */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-lg space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                        Emergency Breakdown Escalation
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-[#e30613] bg-red-50 dark:bg-red-500/10 px-2.5 py-0.5 rounded-full">
+                        MTTR -65%
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {[
+                        { stage: 'T + 00 min', title: 'Fault Trigger & Alarm', desc: 'BMS/IoT trip or operator breakdown report auto-flags P1 Critical.' },
+                        { stage: 'T + 03 min', title: 'Nearest Crew Escalation', desc: 'SMS/Push alert to nearest qualified tech; auto-escalates if unacked.' },
+                        { stage: 'T + 15 min', title: 'Guided Diagnostics & Spares', desc: 'Mobile app surfaces past failure modes & exact warehouse bin location.' },
+                        { stage: 'Closure', title: 'RCA & PM Adjustment', desc: 'Logs Root Cause Analysis and updates PM frequency to prevent repeat.' },
+                      ].map((item, i) => (
+                        <div key={item.stage} className="p-4 rounded-2xl bg-red-50/45 dark:bg-slate-800/75 border border-red-100 dark:border-slate-700 space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#e30613] text-white">
+                              {item.stage}
+                            </span>
+                            <span className="text-[10px] font-mono text-slate-400">STEP 0{i + 1}</span>
+                          </div>
+                          <h4 className="text-sm font-extrabold text-slate-900 dark:text-white font-display">{item.title}</h4>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{item.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 5: MAINTENANCE REQUEST MANAGEMENT */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-bg-primary border-b border-border-color relative overflow-hidden">
+            <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+              <Reveal3D direction="up">
+                <div className="text-center max-w-3xl mx-auto space-y-3">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/90 dark:bg-red-950/40 text-[#e30613] text-xs font-bold font-sans">
+                    <Bell className="w-3.5 h-3.5" />
+                    <span>Section 05 • Frictionless Service Intake</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight">
+                    Maintenance <span className="text-[#e30613]">Request Management</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-sans">
+                    Empower tenants, building occupants, and floor supervisors to submit rich, photo-verified maintenance requests in seconds—automatically deduplicated and routed into trackable work orders.
+                  </p>
+                </div>
+              </Reveal3D>
+
+              {/* Responsive Multi-Channel Request Intake Diagram */}
+              <Reveal3D direction="up" delay={0.08}>
+                <div className="p-6 sm:p-8 rounded-3xl bg-red-50/40 dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-xl space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-red-100 dark:border-slate-800 pb-3">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                      Multi-Channel Request-to-Work-Order Pipeline
+                    </span>
+                    <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      LIVE STATUS TRACKING
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                    {/* Intake Channels */}
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-red-100 dark:border-slate-700 space-y-2.5">
+                      <div className="text-[10px] font-mono font-bold uppercase text-[#e30613]">1. Intake Channels</div>
+                      {['QR Code Asset / Room Scan', 'Tenant Web & Email Portal', 'Mobile App Photo Submission'].map((ch) => (
+                        <div key={ch} className="px-3 py-2 rounded-xl bg-red-50/60 dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-red-100 dark:border-slate-700">
+                          • {ch}
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Smart Triage Hub */}
+                    <div className="p-5 rounded-2xl bg-gradient-to-br from-[#e30613] to-[#b91c1c] text-white shadow-lg text-center space-y-2">
+                      <Bot className="w-7 h-7 mx-auto text-amber-200" />
+                      <div className="text-sm font-extrabold font-display">2. AI Request Triage</div>
+                      <p className="text-[11px] text-white/90 leading-relaxed">
+                        Auto-detects duplicate tickets, tags location &amp; asset ID, assigns SLA priority, and routes for 1-click approval.
+                      </p>
+                    </div>
+
+                    {/* Stakeholder Transparency */}
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-red-100 dark:border-slate-700 space-y-2.5">
+                      <div className="text-[10px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">3. Transparent Resolution</div>
+                      {['Converts to Trackable Work Order', 'Real-Time Requester Notifications', 'Post-Fix Rating & Audit Closure'].map((res) => (
+                        <div key={res} className="px-3 py-2 rounded-xl bg-emerald-50/60 dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-emerald-200/70 dark:border-slate-700">
+                          ✓ {res}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </Reveal3D>
+
+              {/* Section 5 New Image + Key Outcomes */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-6 space-y-3.5">
+                  {[
+                    { title: 'QR-Based Instant Issue Reporting', desc: 'Occupants scan a room or equipment QR sticker—pre-filling building, floor, and asset ID automatically.' },
+                    { title: 'Zero Duplicate Tickets', desc: 'Smart proximity and asset matching groups repeat reports into a single master work order.' },
+                    { title: 'Automated Requester Updates', desc: 'Email and portal status updates keep tenants informed from submission through verified resolution.' },
+                  ].map((item) => (
+                    <div key={item.title} className="p-5 rounded-2xl bg-red-50/35 dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-sm flex items-start gap-3.5">
+                      <CheckCircle2 className="w-5 h-5 text-[#e30613] shrink-0 mt-0.5" />
+                      <div>
+                        <h4 className="text-sm font-extrabold text-slate-900 dark:text-white font-display">{item.title}</h4>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="lg:col-span-6">
+                  <div className="rounded-3xl overflow-hidden border border-red-100 dark:border-slate-800 shadow-xl bg-white dark:bg-slate-900">
+                    <img
+                      src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80"
+                      alt="Maintenance Request Management"
+                      className="w-full h-72 sm:h-80 object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Pagination Footer for Page 4 */}
+              <div className="pt-8 flex flex-wrap justify-center items-center gap-4">
+                <button
+                  onClick={() => setActivePage(3)}
+                  className="px-6 py-3 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all shadow-md cursor-pointer"
+                >
+                  <span>← Page 3 — Integrated Solutions &amp; FAQ</span>
+                </button>
+                <button
+                  onClick={() => setIsLeadModalOpen(true)}
+                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#e30613] to-red-600 hover:from-[#c20510] hover:to-red-700 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-red-500/25 transition-all cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <span>Request CMMS Workflow Demo</span>
+                </button>
+                <button
+                  onClick={() => setActivePage(5)}
+                  className="px-6 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                >
+                  <span>Page 5 — Asset Performance &amp; Analytics →</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </>
+      ) : activePage === 5 ? (
+        /* PAGE 5 CONTENT: ASSET PERFORMANCE, ANALYTICS & BUSINESS BENEFITS */
+        <>
+          {/* SECTION 1: MAXIMIZE ASSET PERFORMANCE WITH INTELLIGENT CMMS */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white via-red-50/35 to-white dark:from-[#070d18] dark:via-[#0b1528] dark:to-[#070d18] border-b border-border-color relative overflow-hidden">
+            <div className="absolute top-12 right-12 w-72 h-72 bg-[#e30613]/8 rounded-full blur-3xl pointer-events-none" />
+            <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div className="lg:col-span-6 space-y-6">
+                  <Reveal3D direction="up">
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/90 dark:bg-red-950/40 border border-red-200 dark:border-red-500/20 text-[#e30613] text-xs font-bold font-sans">
+                      <TrendingUp className="w-3.5 h-3.5" />
+                      <span>Page 5 • Asset Reliability &amp; Business ROI</span>
+                    </div>
+                  </Reveal3D>
+
+                  <Reveal3D direction="up" delay={0.05}>
+                    <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
+                      Maximize Asset Performance with <span className="text-[#e30613]">Intelligent CMMS</span>
+                    </h2>
+                  </Reveal3D>
+
+                  <Reveal3D direction="up" delay={0.1}>
+                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
+                      A8 CMMS transforms maintenance from a reactive cost center into a reliability engine—improving Overall Equipment Effectiveness (OEE), extending mechanical lifespan, and keeping mission-critical assets operating at peak efficiency.
+                    </p>
+                  </Reveal3D>
+
+                  <div ref={page5MetricsRef} className="grid grid-cols-2 gap-3.5 pt-2">
+                    {[
+                      { start: 0, end: 99.4, decimals: 1, prefix: '', suffix: '%', label: 'Asset Availability', icon: ShieldCheck },
+                      { start: 0, end: -42, decimals: 0, prefix: '', suffix: '%', label: 'Unplanned Outages', icon: Zap },
+                      { start: 0, end: 5, decimals: 0, prefix: '+', suffix: ' Yrs', label: 'Extended Lifespan', icon: Clock },
+                      { start: 0, end: 100, decimals: 0, prefix: '', suffix: '%', label: 'Compliance Traceability', icon: Award },
+                    ].map((stat) => {
+                      const SIcon = stat.icon;
+                      return (
+                        <div key={stat.label} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-sm space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xl sm:text-2xl font-black text-[#e30613] font-display">
+                              <AnimatedCmmsCounter
+                                start={stat.start}
+                                end={stat.end}
+                                decimals={stat.decimals}
+                                prefix={stat.prefix}
+                                suffix={stat.suffix}
+                                trigger={isPage5MetricsInView}
+                              />
+                            </span>
+                            <SIcon className="w-4 h-4 text-slate-400" />
+                          </div>
+                          <div className="text-xs font-bold text-slate-800 dark:text-slate-200">{stat.label}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Section 1 New Image */}
+                <div className="lg:col-span-6">
+                  <Reveal3D direction="left" delay={0.12}>
+                    <div className="relative rounded-3xl overflow-hidden border border-red-100 dark:border-slate-800 shadow-2xl bg-white dark:bg-slate-900 group">
+                      <img
+                        src="https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?auto=format&fit=crop&w=1200&q=80"
+                        alt="Maximize Asset Performance with Intelligent CMMS"
+                        className="w-full h-[340px] sm:h-[420px] object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <div className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-red-100 dark:border-slate-700 shadow-lg flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="text-xs font-mono font-bold text-slate-900 dark:text-white">
+                            PEAK RELIABILITY &amp; OEE INTELLIGENCE
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-mono font-bold text-[#e30613]">
+                          ISO 55001 Ready
+                        </span>
+                      </div>
+                    </div>
+                  </Reveal3D>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 2: ASSET LIFECYCLE MANAGEMENT */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-slate-50/70 dark:bg-bg-secondary border-b border-border-color relative overflow-hidden">
+            <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+              <Reveal3D direction="up">
+                <div className="text-center max-w-3xl mx-auto space-y-3">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/90 dark:bg-red-950/40 text-[#e30613] text-xs font-bold font-sans">
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Section 02 • Cradle-to-Grave Tracking</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight">
+                    Asset <span className="text-[#e30613]">Lifecycle Management</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-sans">
+                    Maintain complete visibility over every physical asset from CapEx procurement and commissioning through active maintenance, refurbishment, and end-of-life disposal.
+                  </p>
+                </div>
+              </Reveal3D>
+
+              {/* CSS + SVG Responsive Asset Lifecycle Architecture Diagram */}
+              <Reveal3D direction="up" delay={0.08}>
+                <div className="relative p-5 sm:p-8 rounded-3xl bg-white dark:bg-slate-950 border border-red-100 dark:border-slate-800 shadow-[0_20px_50px_rgba(227,6,19,0.08)] dark:shadow-2xl overflow-hidden">
+                  <div className="absolute inset-0 bg-[radial-gradient(#fca5a5_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:18px_18px] opacity-35 pointer-events-none" />
+                  <div className="absolute -bottom-20 -left-20 w-56 h-56 bg-[#e30613]/10 rounded-full blur-3xl pointer-events-none" />
+
+                  <div className="relative z-10 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-red-100 dark:border-slate-800 pb-3">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#e30613] animate-ping" />
+                        5-Stage Asset Lifecycle Pipeline
+                      </span>
+                      <span className="text-[11px] font-mono font-bold text-[#e30613] bg-red-50 dark:bg-red-500/10 px-3 py-0.5 rounded-full border border-red-200 dark:border-red-500/20">
+                        Full TCO Visibility
+                      </span>
+                    </div>
+
+                    {/* Top Tier: CapEx & Commissioning */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {[
+                        { stage: '01', title: 'Acquisition & CapEx', desc: 'PO, warranty terms, vendor specs & asset registry', icon: DollarSign },
+                        { stage: '02', title: 'Commissioning & QR', desc: 'Installation QA, QR/NFC tagging & O&M manual link', icon: FileCheck },
+                      ].map((node) => {
+                        const NIcon = node.icon;
+                        return (
+                          <div key={node.stage} className="p-4 rounded-2xl bg-red-50/50 dark:bg-slate-900 border border-red-100 dark:border-slate-800 flex items-center gap-3.5 shadow-xs">
+                            <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-red-200 dark:border-slate-700 text-[#e30613] flex items-center justify-center shrink-0">
+                              <NIcon className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                                <span className="text-[#e30613] font-mono mr-1.5">{node.stage}</span>{node.title}
+                              </div>
+                              <div className="text-[11px] text-slate-600 dark:text-slate-300 truncate">{node.desc}</div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Converging SVG Flow */}
+                    <div className="relative h-8 hidden sm:flex items-center justify-center">
+                      <svg className="w-full h-full overflow-visible" viewBox="0 0 400 32" preserveAspectRatio="none">
+                        <path d="M100,0 C100,18 200,14 200,32" fill="none" stroke="currentColor" className="text-red-200 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <path d="M300,0 C300,18 200,14 200,32" fill="none" stroke="currentColor" className="text-red-200 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <motion.circle r="3.5" fill="#e30613" initial={{ cx: 100, cy: 0, opacity: 0 }} animate={{ cx: [100, 200], cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }} />
+                        <motion.circle r="3.5" fill="#e30613" initial={{ cx: 300, cy: 0, opacity: 0 }} animate={{ cx: [300, 200], cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.6, delay: 0.7, repeat: Infinity, ease: 'easeInOut' }} />
+                      </svg>
+                    </div>
+                    <div className="flex sm:hidden justify-center py-0.5">
+                      <div className="w-0.5 h-5 bg-gradient-to-b from-red-200 via-[#e30613] to-red-200 rounded-full animate-pulse" />
+                    </div>
+
+                    {/* Center Core: Asset DNA & TCO Engine */}
+                    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-red-50 via-white to-red-50 dark:from-slate-900 dark:via-[#1a0b10] dark:to-slate-900 border border-red-200 dark:border-red-500/30 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3.5">
+                        <div className="relative w-11 h-11 rounded-2xl bg-[#e30613] text-white flex items-center justify-center shrink-0 shadow-md shadow-red-600/25">
+                          <span className="absolute inset-0 rounded-2xl border-2 border-[#e30613]/40 animate-ping" />
+                          <Layers className="w-5 h-5 relative z-10" />
+                        </div>
+                        <div>
+                          <div className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white font-display">
+                            A8 Asset DNA &amp; Lifecycle Registry
+                          </div>
+                          <div className="text-[10px] font-mono text-slate-600 dark:text-slate-300 mt-0.5">
+                            Parent-Child Hierarchy • Warranty Alerts • Depreciation &amp; TCO Ledger
+                          </div>
+                        </div>
+                      </div>
+                      <span className="px-3 py-1 rounded-xl bg-white dark:bg-slate-800 border border-red-200 dark:border-slate-700 text-[#e30613] font-mono text-[10px] font-bold self-start sm:self-center">
+                        ISO 55001
+                      </span>
+                    </div>
+
+                    {/* Diverging SVG Flow */}
+                    <div className="relative h-8 hidden sm:flex items-center justify-center">
+                      <svg className="w-full h-full overflow-visible" viewBox="0 0 400 32" preserveAspectRatio="none">
+                        <path d="M200,0 C200,18 66,14 66,32" fill="none" stroke="currentColor" className="text-red-200 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <path d="M200,0 L200,32" fill="none" stroke="currentColor" className="text-red-200 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <path d="M200,0 C200,18 334,14 334,32" fill="none" stroke="currentColor" className="text-red-200 dark:text-slate-700" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <motion.circle r="3.5" fill="#e30613" initial={{ cx: 200, cy: 0, opacity: 0 }} animate={{ cx: [200, 66], cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }} />
+                        <motion.circle r="3.5" fill="#10b981" initial={{ cx: 200, cy: 0, opacity: 0 }} animate={{ cx: 200, cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.6, delay: 0.5, repeat: Infinity, ease: 'easeInOut' }} />
+                        <motion.circle r="3.5" fill="#e30613" initial={{ cx: 200, cy: 0, opacity: 0 }} animate={{ cx: [200, 334], cy: [0, 32], opacity: [0, 1, 0] }} transition={{ duration: 1.6, delay: 1.0, repeat: Infinity, ease: 'easeInOut' }} />
+                      </svg>
+                    </div>
+                    <div className="flex sm:hidden justify-center py-0.5">
+                      <div className="w-0.5 h-5 bg-gradient-to-b from-[#e30613] via-emerald-500 to-red-200 rounded-full animate-pulse" />
+                    </div>
+
+                    {/* Bottom Tier: Active Ops -> Overhaul -> Disposal */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {[
+                        { stage: '03', title: 'Active Operations', desc: 'PM schedules, CBM & spares log', icon: Wrench },
+                        { stage: '04', title: 'Overhaul & CapEx', desc: 'Rebuild vs. replace analytics', icon: Cpu },
+                        { stage: '05', title: 'Disposal & Audit', desc: 'Decommission & salvage archive', icon: ShieldCheck },
+                      ].map((node) => {
+                        const NIcon = node.icon;
+                        return (
+                          <div key={node.stage} className="p-3.5 rounded-2xl bg-red-50/50 dark:bg-slate-900 border border-red-100 dark:border-slate-800 flex items-center gap-3 shadow-xs">
+                            <div className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-red-200 dark:border-slate-700 text-[#e30613] flex items-center justify-center shrink-0">
+                              <NIcon className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                                <span className="text-[#e30613] font-mono mr-1">{node.stage}</span>{node.title}
+                              </div>
+                              <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">{node.desc}</div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </Reveal3D>
+
+              {/* Section 2 New Image + Key Lifecycle Capabilities */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-6">
+                  <div className="rounded-3xl overflow-hidden border border-red-100 dark:border-slate-800 shadow-xl bg-white dark:bg-slate-900">
+                    <img
+                      src="https://images.unsplash.com/photo-1581092162384-8987c1d64718?auto=format&fit=crop&w=1200&q=80"
+                      alt="Asset Lifecycle Management"
+                      className="w-full h-72 sm:h-80 object-cover"
+                    />
+                  </div>
+                </div>
+                <div className="lg:col-span-6 space-y-3.5">
+                  {[
+                    { title: 'Parent-Child Asset Hierarchy', desc: 'Map buildings, floors, systems, and sub-components so every repair rolls up accurately.' },
+                    { title: 'Warranty & Vendor SLA Tracking', desc: 'Automatically flag active manufacturer warranties before issuing paid external repair orders.' },
+                    { title: 'Repair vs. Replace CapEx Insights', desc: 'Compare cumulative maintenance spend against replacement cost to guide smarter capital budgeting.' },
+                  ].map((item) => (
+                    <div key={item.title} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-sm flex items-start gap-3.5">
+                      <CheckCircle2 className="w-5 h-5 text-[#e30613] shrink-0 mt-0.5" />
+                      <div>
+                        <h4 className="text-sm font-extrabold text-slate-900 dark:text-white font-display">{item.title}</h4>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 3: EQUIPMENT HEALTH & PERFORMANCE MONITORING */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-bg-primary border-b border-border-color relative overflow-hidden">
+            <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+              <Reveal3D direction="up">
+                <div className="text-center max-w-3xl mx-auto space-y-3">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/90 dark:bg-red-950/40 text-[#e30613] text-xs font-bold font-sans">
+                    <Activity className="w-3.5 h-3.5" />
+                    <span>Section 03 • Real-Time Condition Visibility</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight">
+                    Equipment Health &amp; <span className="text-[#e30613]">Performance Monitoring</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-sans">
+                    Continuously track operating conditions, KPIs, and degradation thresholds across chillers, pumps, AHUs, and electrical panels—triggering action before performance drops.
+                  </p>
+                </div>
+              </Reveal3D>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                {/* Left: Responsive Equipment Health Telemetry Diagram */}
+                <div ref={page5HealthRef} className="lg:col-span-7 space-y-4">
+                  <div className="p-6 rounded-3xl bg-red-50/40 dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-lg space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-red-100 dark:border-slate-800 pb-3">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                        Live Equipment Health Index
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        CONDITION VERIFIED
+                      </span>
+                    </div>
+
+                    <div className="space-y-3.5">
+                      {[
+                        { metric: 'Thermal & Bearing Stability', scoreNum: 96, status: 'Optimal', barWidth: '96%', barColor: 'bg-emerald-500' },
+                        { metric: 'Vibration Harmonics (ISO 10816)', scoreNum: 91, status: 'Normal', barWidth: '91%', barColor: 'bg-[#e30613]' },
+                        { metric: 'Chiller Specific Energy (kW/RT)', scoreNum: 94, status: '0.55 kW/RT', barWidth: '94%', barColor: 'bg-amber-500' },
+                        { metric: 'Preventive Compliance Score', scoreNum: 98, status: 'On Schedule', barWidth: '98%', barColor: 'bg-emerald-500' },
+                      ].map((row, idx) => (
+                        <div key={row.metric} className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-red-100 dark:border-slate-700 space-y-2">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-bold text-slate-900 dark:text-white">{row.metric}</span>
+                            <span className="font-mono font-bold text-[#e30613]">
+                              <AnimatedCmmsCounter start={0} end={row.scoreNum} decimals={0} suffix="%" duration={1200} trigger={isPage5HealthInView} /> • {row.status}
+                            </span>
+                          </div>
+                          <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                            <motion.div
+                              initial={{ width: '0%' }}
+                              animate={{ width: isPage5HealthInView ? row.barWidth : '0%' }}
+                              transition={{ duration: 1.1, delay: idx * 0.12, ease: 'easeOut' }}
+                              className={`h-full rounded-full ${row.barColor}`}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-red-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                        <Gauge className="w-4 h-4 text-[#e30613]" />
+                        Threshold Breach Rule:
+                      </span>
+                      <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                        Health &lt; 80% → Auto-Generates Inspection Work Order
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: Section 3 New Image */}
+                <div className="lg:col-span-5">
+                  <div className="rounded-3xl overflow-hidden border border-red-100 dark:border-slate-800 shadow-xl bg-white dark:bg-slate-900">
+                    <img
+                      src="https://images.unsplash.com/photo-1581094288338-2314dddb7ece?auto=format&fit=crop&w=1200&q=80"
+                      alt="Equipment Health & Performance Monitoring"
+                      className="w-full h-80 sm:h-96 object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 4: MAINTENANCE ANALYTICS & REPORTING */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-slate-50/70 dark:bg-bg-secondary border-b border-border-color relative overflow-hidden">
+            <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+              <Reveal3D direction="up">
+                <div className="text-center max-w-3xl mx-auto space-y-3">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/90 dark:bg-red-950/40 text-[#e30613] text-xs font-bold font-sans">
+                    <BarChart3 className="w-3.5 h-3.5" />
+                    <span>Section 04 • Executive Intelligence</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight">
+                    Maintenance <span className="text-[#e30613]">Analytics &amp; Reporting</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-sans">
+                    Turn raw maintenance logs into boardroom-ready reports covering work order completion, cost per asset, downtime trends (MTBF/MTTR), and technician productivity.
+                  </p>
+                </div>
+              </Reveal3D>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                {/* Left: Section 4 New Image */}
+                <div className="lg:col-span-5">
+                  <div className="rounded-3xl overflow-hidden border border-red-100 dark:border-slate-800 shadow-xl bg-white dark:bg-slate-900">
+                    <img
+                      src="https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1200&q=80"
+                      alt="Maintenance Analytics & Reporting"
+                      className="w-full h-80 sm:h-96 object-cover"
+                    />
+                  </div>
+                </div>
+
+                {/* Right: Responsive Analytics & KPI Reporting Matrix Diagram */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-lg space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                        4-Pillar CMMS Reporting Suite
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-[#e30613] bg-red-50 dark:bg-red-500/10 px-2.5 py-0.5 rounded-full">
+                        1-Click PDF / CSV
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {[
+                        { title: 'Work Order Velocity', kpi: '96.8% On-Time', desc: 'Track open vs. closed WOs, backlog aging, and SLA adherence across sites.' },
+                        { title: 'Maintenance Cost Ledger', kpi: 'Labor + Parts', desc: 'Break down OpEx spend by building, system type, vendor, and cost center.' },
+                        { title: 'Downtime & MTBF / MTTR', kpi: 'MTTR: 1.2 hrs', desc: 'Pinpoint bad-actor assets causing recurring outages and lost productivity.' },
+                        { title: 'Technician Performance', kpi: 'First-Time Fix 92%', desc: 'Measure wrench time, PM completion rates, and certification utilization.' },
+                      ].map((rep) => (
+                        <div key={rep.title} className="p-4 rounded-2xl bg-red-50/45 dark:bg-slate-800/75 border border-red-100 dark:border-slate-700 space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <h4 className="text-sm font-extrabold text-slate-900 dark:text-white font-display">{rep.title}</h4>
+                          </div>
+                          <div className="text-xs font-mono font-bold text-[#e30613]">{rep.kpi}</div>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{rep.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 5: REDUCE EQUIPMENT DOWNTIME & MAINTENANCE COSTS */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-bg-primary border-b border-border-color relative overflow-hidden">
+            <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+              <Reveal3D direction="up">
+                <div className="text-center max-w-3xl mx-auto space-y-3">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/90 dark:bg-red-950/40 text-[#e30613] text-xs font-bold font-sans">
+                    <DollarSign className="w-3.5 h-3.5" />
+                    <span>Section 05 • Measurable Financial Impact</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight">
+                    Reduce Equipment Downtime &amp; <span className="text-[#e30613]">Maintenance Costs</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-sans">
+                    Shift away from expensive emergency call-outs and rush spare-part shipping. Planned preventive maintenance dramatically lowers failure rates and annual operational expenses.
+                  </p>
+                </div>
+              </Reveal3D>
+
+              {/* Responsive Reactive vs Planned Cost & Downtime Comparison Diagram */}
+              <Reveal3D direction="up" delay={0.08}>
+                <div className="p-6 sm:p-8 rounded-3xl bg-red-50/40 dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-xl space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-red-100 dark:border-slate-800 pb-3">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                      Reactive Firefighting vs. A8 Planned Maintenance
+                    </span>
+                    <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      UP TO 35–50% OPEX SAVED
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Before: Reactive */}
+                    <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Before: Reactive Maintenance</span>
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">High Risk</span>
+                      </div>
+                      <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                        <div>• Frequent emergency breakdowns &amp; tenant disruption</div>
+                        <div>• Costly overtime labor &amp; expedited spare-parts fees</div>
+                        <div>• Shortened equipment lifespan &amp; higher energy waste</div>
+                      </div>
+                      <div className="pt-2">
+                        <div className="flex justify-between text-[11px] font-mono mb-1">
+                          <span className="text-slate-500">Unplanned Cost Burden</span>
+                          <span className="font-bold text-slate-700 dark:text-slate-200">100% Baseline</span>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                          <div className="h-full bg-slate-500 w-full rounded-full" />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* After: A8 Planned */}
+                    <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border-2 border-[#e30613]/40 space-y-3 shadow-md">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-[#e30613] uppercase tracking-wider">With A8 Planned CMMS</span>
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Optimized</span>
+                      </div>
+                      <div className="space-y-2 text-xs text-slate-700 dark:text-slate-200 font-medium">
+                        <div>✓ Scheduled PM catches wear before catastrophic failure</div>
+                        <div>✓ Planned parts procurement eliminates rush surcharges</div>
+                        <div>✓ Optimal chiller &amp; HVAC efficiency cuts utility bills</div>
+                      </div>
+                      <div className="pt-2">
+                        <div className="flex justify-between text-[11px] font-mono mb-1">
+                          <span className="text-slate-500">Net Maintenance &amp; Downtime Spend</span>
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400">-40% Lower</span>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-[#e30613] to-emerald-500 w-[60%] rounded-full" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Reveal3D>
+
+              {/* Section 5 New Image + Key Business Outcomes */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-6 space-y-3.5">
+                  {[
+                    { title: 'Cut Emergency Repair Premiums', desc: 'Eliminate after-hours contractor surcharges and urgent air-freight spare part fees.' },
+                    { title: 'Optimize MRO Inventory Capital', desc: 'Right-size min/max stock levels so capital is not tied up in slow-moving spares.' },
+                    { title: 'Protect Energy & Sustainability Targets', desc: 'Well-maintained motors, filters, and chillers consume up to 18% less electricity.' },
+                  ].map((item) => (
+                    <div key={item.title} className="p-5 rounded-2xl bg-red-50/35 dark:bg-slate-900 border border-red-100 dark:border-slate-800 shadow-sm flex items-start gap-3.5">
+                      <CheckCircle2 className="w-5 h-5 text-[#e30613] shrink-0 mt-0.5" />
+                      <div>
+                        <h4 className="text-sm font-extrabold text-slate-900 dark:text-white font-display">{item.title}</h4>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="lg:col-span-6">
+                  <div className="rounded-3xl overflow-hidden border border-red-100 dark:border-slate-800 shadow-xl bg-white dark:bg-slate-900">
+                    <img
+                      src="https://images.unsplash.com/photo-1565043666747-69f6646db940?auto=format&fit=crop&w=1200&q=80"
+                      alt="Reduce Equipment Downtime & Maintenance Costs"
+                      className="w-full h-72 sm:h-80 object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Pagination Footer for Page 5 */}
+              <div className="pt-8 flex flex-wrap justify-center items-center gap-4">
+                <button
+                  onClick={() => setActivePage(4)}
+                  className="px-6 py-3 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all shadow-md cursor-pointer"
+                >
+                  <span>← Page 4 — Maintenance &amp; Workflows</span>
+                </button>
+                <button
+                  onClick={() => setIsLeadModalOpen(true)}
+                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#e30613] to-red-600 hover:from-[#c20510] hover:to-red-700 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-red-500/25 transition-all cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <span>Request Asset Performance Demo</span>
+                </button>
+                <button
+                  onClick={() => setActivePage(1)}
+                  className="px-6 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                >
+                  <span>Back to Page 1 — Overview →</span>
+                </button>
+              </div>
             </div>
           </section>
         </>
@@ -1377,10 +2495,10 @@ export default function A8CmmsPage() {
           </section>
 
           {/* SECTION 3: SEAMLESS MAINTENANCE OPERATIONS ANYTIME, ANYWHERE WITH MOBILE CMMS (EXACT MATCH IMAGE DESIGN) */}
-          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-blue-50/40 dark:from-bg-secondary dark:via-bg-primary dark:to-bg-secondary border-b border-border-color relative overflow-hidden">
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-blue-50/40 dark:bg-gradient-to-b dark:from-bg-secondary dark:via-bg-primary dark:to-bg-secondary border-b border-border-color relative overflow-hidden">
             {/* Background Image Overlay: Mobile Field Engineer & Smart Maintenance */}
             <div
-              className="absolute inset-0 bg-cover bg-center mix-blend-multiply opacity-[0.09] dark:opacity-25 pointer-events-none transition-opacity"
+              className="absolute inset-0 bg-cover bg-center mix-blend-multiply dark:mix-blend-normal opacity-[0.09] dark:opacity-[0.12] pointer-events-none transition-opacity"
               style={{ backgroundImage: `url('https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=2000&q=80')` }}
             />
             {/* Background Decorative Pattern */}
@@ -1497,7 +2615,7 @@ export default function A8CmmsPage() {
                 <div className="lg:col-span-6 space-y-6">
                   {/* Badge */}
                   <Reveal3D direction="up">
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-100/80 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-xs font-extrabold font-sans">
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/80 dark:bg-red-950/60 dark:border dark:border-red-500/30 text-[#e30613] dark:text-red-300 text-xs font-extrabold font-sans">
                       <span>⚙️</span>
                       <span>Advanced Maintenance Excellence</span>
                     </div>
@@ -1506,7 +2624,7 @@ export default function A8CmmsPage() {
                   {/* Title */}
                   <Reveal3D direction="up" delay={0.1}>
                     <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
-                      Seamless Maintenance Operations Anytime, Anywhere with <span className="text-[#2563eb] dark:text-blue-400">Mobile CMMS</span>
+                      Seamless Maintenance Operations Anytime, Anywhere with <span className="text-[#e30613] dark:text-[#ff4d58]">Mobile CMMS</span>
                     </h2>
                   </Reveal3D>
 
@@ -1563,7 +2681,7 @@ export default function A8CmmsPage() {
               {/* Top Badge & Headline */}
               <Reveal3D direction="up">
                 <div className="text-center max-w-3xl mx-auto space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-blue-100/80 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-xs font-extrabold font-sans uppercase tracking-wide">
+                  <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-red-100/80 dark:bg-red-950/50 text-[#e30613] text-xs font-extrabold font-sans uppercase tracking-wide">
                     <span>MOBILE CAPABILITIES</span>
                   </div>
 
@@ -1725,7 +2843,7 @@ export default function A8CmmsPage() {
           <section className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-slate-50/80 via-purple-50/20 to-slate-50/80 dark:from-bg-secondary dark:via-bg-primary dark:to-bg-secondary border-b border-border-color relative overflow-hidden">
             {/* Background Image Overlay with Gradient Mask */}
             <div
-              className="absolute inset-0 bg-cover bg-center mix-blend-multiply opacity-[0.07] dark:opacity-20 pointer-events-none transition-opacity"
+              className="absolute inset-0 bg-cover bg-center mix-blend-multiply dark:mix-blend-normal opacity-[0.07] dark:opacity-[0.12] pointer-events-none transition-opacity"
               style={{ backgroundImage: `url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=2000&q=80')` }}
             />
             {/* Background Decorative Pattern */}
@@ -1736,12 +2854,12 @@ export default function A8CmmsPage() {
               {/* Top Pill Badge & Header */}
               <Reveal3D direction="up">
                 <div className="text-center max-w-3xl mx-auto space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-100/80 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 text-xs font-extrabold font-sans">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/80 dark:bg-red-950/50 text-[#e30613] text-xs font-extrabold font-sans">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Strategic Advantage</span>
                   </div>
                   <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
-                    Benefits of A8 Mobile CMMS <span className="text-purple-600 dark:text-purple-400 block sm:inline">Software</span>
+                    Benefits of A8 Mobile CMMS <span className="text-[#e30613]">Software</span>
                   </h2>
                   <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                     Discover how A8 Mobile CMMS helps you work smarter, reduce downtime and get more value from your maintenance operations.
@@ -1851,7 +2969,7 @@ export default function A8CmmsPage() {
           <section className="py-28 px-4 sm:px-6 lg:px-8 bg-blue-50/20 dark:bg-bg-primary border-b border-border-color relative overflow-hidden">
             {/* Background Image Overlay with Gradient Mask */}
             <div
-              className="absolute inset-0 bg-cover bg-center mix-blend-multiply opacity-[0.08] dark:opacity-20 pointer-events-none transition-opacity"
+              className="absolute inset-0 bg-cover bg-center mix-blend-multiply dark:mix-blend-normal opacity-[0.08] dark:opacity-[0.12] pointer-events-none transition-opacity"
               style={{ backgroundImage: `url('https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=2000&q=80')` }}
             />
             {/* Background Decorative Pattern */}
@@ -1862,12 +2980,12 @@ export default function A8CmmsPage() {
               {/* Header & Tag */}
               <Reveal3D direction="up">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-100/80 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 text-xs font-extrabold font-sans">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/80 dark:bg-red-950/50 text-[#e30613] text-xs font-extrabold font-sans">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Smarter Maintenance with AI</span>
                   </div>
                   <h2 className="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
-                    AI <span className="text-blue-600 dark:text-blue-400">Fault Reporting</span>
+                    AI <span className="text-[#e30613]">Fault Reporting</span>
                   </h2>
                   <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans max-w-2xl">
                     Report, track and resolve issues faster with AI-powered fault reporting. Capture problems, get smart suggestions and keep your operations running smoothly.
@@ -2021,7 +3139,7 @@ export default function A8CmmsPage() {
           <section className="py-28 px-4 sm:px-6 lg:px-8 bg-purple-50/40 dark:bg-bg-secondary border-b border-border-color relative overflow-hidden">
             {/* Background Image Overlay with Gradient Mask */}
             <div
-              className="absolute inset-0 bg-cover bg-center mix-blend-multiply opacity-15 dark:opacity-25 pointer-events-none transition-opacity"
+              className="absolute inset-0 bg-cover bg-center mix-blend-multiply dark:mix-blend-normal opacity-15 dark:opacity-[0.14] pointer-events-none transition-opacity"
               style={{ backgroundImage: `url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=2000&q=80')` }}
             />
             {/* Background Decorative Pattern */}
@@ -2032,12 +3150,12 @@ export default function A8CmmsPage() {
               {/* Header & Tag */}
               <Reveal3D direction="up">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-100/80 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 text-xs font-extrabold font-sans">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/80 dark:bg-red-950/50 text-[#e30613] text-xs font-extrabold font-sans">
                     <Mic className="w-3.5 h-3.5" />
                     <span>Voice AI Dispatch</span>
                   </div>
                   <h2 className="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
-                    AI Fault Reporting <span className="text-purple-600 dark:text-purple-400">(Voice-Based & Dispatch)</span>
+                    AI Fault Reporting <span className="text-[#e30613]">(Voice-Based & Dispatch)</span>
                   </h2>
                 </div>
               </Reveal3D>
@@ -2106,7 +3224,7 @@ export default function A8CmmsPage() {
           <section className="py-28 px-4 sm:px-6 lg:px-8 bg-blue-50/30 dark:bg-bg-primary border-b border-border-color relative overflow-hidden">
             {/* Background Image Overlay with Gradient Mask */}
             <div
-              className="absolute inset-0 bg-cover bg-center mix-blend-multiply opacity-[0.08] dark:opacity-20 pointer-events-none transition-opacity"
+              className="absolute inset-0 bg-cover bg-center mix-blend-multiply dark:mix-blend-normal opacity-[0.08] dark:opacity-[0.12] pointer-events-none transition-opacity"
               style={{ backgroundImage: `url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=2000&q=80')` }}
             />
             {/* Background Decorative Pattern */}
@@ -2117,12 +3235,12 @@ export default function A8CmmsPage() {
               {/* Header & Tag */}
               <Reveal3D direction="up">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-100/80 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-xs font-extrabold font-sans">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/80 dark:bg-red-950/50 text-[#e30613] text-xs font-extrabold font-sans">
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>Knowledge Base AI</span>
                   </div>
                   <h2 className="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
-                    AI-Based <span className="text-blue-600 dark:text-blue-400">Knowledge Management System</span>
+                    AI-Based <span className="text-[#e30613]">Knowledge Management System</span>
                   </h2>
                 </div>
               </Reveal3D>
@@ -2191,7 +3309,7 @@ export default function A8CmmsPage() {
           <section className="py-28 px-4 sm:px-6 lg:px-8 bg-emerald-50/40 dark:bg-bg-secondary border-b border-border-color relative overflow-hidden">
             {/* Background Image Overlay with Gradient Mask */}
             <div
-              className="absolute inset-0 bg-cover bg-center mix-blend-multiply opacity-[0.10] dark:opacity-20 pointer-events-none transition-opacity"
+              className="absolute inset-0 bg-cover bg-center mix-blend-multiply dark:mix-blend-normal opacity-[0.10] dark:opacity-[0.12] pointer-events-none transition-opacity"
               style={{ backgroundImage: `url('https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=2000&q=80')` }}
             />
             {/* Background Decorative Pattern */}
@@ -2202,12 +3320,12 @@ export default function A8CmmsPage() {
               {/* Header & Tag */}
               <Reveal3D direction="up">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold font-sans">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/80 dark:bg-red-950/50 text-[#e30613] text-xs font-extrabold font-sans">
                     <ClipboardCheck className="w-3.5 h-3.5" />
                     <span>Checklist Digitalization</span>
                   </div>
                   <h2 className="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
-                    AI Checklist Library & <span className="text-emerald-600 dark:text-emerald-400">Digitalization</span>
+                    AI Checklist Library & <span className="text-[#e30613]">Digitalization</span>
                   </h2>
                 </div>
               </Reveal3D>
@@ -2276,7 +3394,7 @@ export default function A8CmmsPage() {
           <section className="py-28 px-4 sm:px-6 lg:px-8 bg-pink-50/30 dark:bg-bg-primary border-b border-border-color relative overflow-hidden">
             {/* Background Image Overlay with Gradient Mask */}
             <div
-              className="absolute inset-0 bg-cover bg-center mix-blend-multiply opacity-[0.08] dark:opacity-20 pointer-events-none transition-opacity"
+              className="absolute inset-0 bg-cover bg-center mix-blend-multiply dark:mix-blend-normal opacity-[0.08] dark:opacity-[0.12] pointer-events-none transition-opacity"
               style={{ backgroundImage: `url('https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80')` }}
             />
             {/* Background Decorative Pattern */}
@@ -2287,12 +3405,12 @@ export default function A8CmmsPage() {
               {/* Header & Tag */}
               <Reveal3D direction="up">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-100/80 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 text-xs font-extrabold font-sans">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-100/80 dark:bg-red-950/50 text-[#e30613] text-xs font-extrabold font-sans">
                     <Bot className="w-3.5 h-3.5" />
                     <span>Intelligent AI Bot</span>
                   </div>
                   <h2 className="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
-                    AI <span className="text-pink-600 dark:text-pink-400">Assistant</span>
+                    AI <span className="text-[#e30613]">Assistant</span>
                   </h2>
                 </div>
               </Reveal3D>
@@ -2367,12 +3485,12 @@ export default function A8CmmsPage() {
               {/* Header & Tag */}
               <Reveal3D direction="up">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100/80 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 text-xs font-extrabold font-sans">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100/80 dark:bg-amber-950/50 text-[#e30613] text-xs font-extrabold font-sans">
                     <FileText className="w-3.5 h-3.5" />
                     <span>Automated Insights</span>
                   </div>
                   <h2 className="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white font-display tracking-tight leading-tight">
-                    AI Checklist <span className="text-amber-600 dark:text-amber-400">Summary & Insights</span>
+                    AI Checklist <span className="text-[#e30613]">Summary & Insights</span>
                   </h2>
                 </div>
               </Reveal3D>
