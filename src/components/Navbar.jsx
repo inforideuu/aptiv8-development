@@ -73,9 +73,9 @@ export default function Navbar({ theme, toggleTheme }) {
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled || isOpen
-            ? 'bg-bg-secondary/90 backdrop-blur-md border-b border-border-color shadow-sm'
-            : 'bg-transparent'
+        className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-300 ${scrolled || isOpen
+          ? 'bg-bg-secondary/90 backdrop-blur-md border-b border-border-color shadow-sm'
+          : 'bg-transparent'
           }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -181,8 +181,8 @@ export default function Navbar({ theme, toggleTheme }) {
                               className="group flex items-start justify-between py-2.5 border-b border-border-color/30 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer text-left w-full"
                             >
                               <span className={`text-xs sm:text-sm md:text-base font-bold font-display group-hover:text-accent transition-colors leading-snug whitespace-nowrap overflow-hidden text-ellipsis ${location.pathname.startsWith('/a8-')
-                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
-                                  : 'text-text-primary dark:text-slate-100'
+                                ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
+                                : 'text-text-primary dark:text-slate-100'
                                 }`}>
                                 {link.name}
                               </span>
@@ -196,8 +196,8 @@ export default function Navbar({ theme, toggleTheme }) {
                             >
                               <div className="flex items-center gap-2">
                                 <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug ${isMoreActive
-                                    ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
-                                    : 'text-text-primary dark:text-slate-100'
+                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
+                                  : 'text-text-primary dark:text-slate-100'
                                   }`}>
                                   {link.name}
                                 </span>
@@ -219,8 +219,8 @@ export default function Navbar({ theme, toggleTheme }) {
                               className="group flex items-start justify-between py-2.5 border-b border-border-color/30 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer"
                             >
                               <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug pr-2 ${location.pathname === link.href
-                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
-                                  : 'text-text-primary dark:text-slate-100'
+                                ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
+                                : 'text-text-primary dark:text-slate-100'
                                 }`}>
                                 {link.name}
                               </span>
@@ -241,7 +241,7 @@ export default function Navbar({ theme, toggleTheme }) {
                                 className="mt-2 mb-2 p-3 bg-bg-primary dark:bg-slate-900 border border-border-color dark:border-accent/30 rounded-2xl shadow-xl backdrop-blur-md overflow-hidden space-y-2"
                               >
                                 <span className="text-[10px] uppercase tracking-wider text-accent font-mono font-bold block px-1">
-                                  Facilities Management Modules
+                                  Facilities Management Packages
                                 </span>
 
                                 <div className="grid grid-cols-1 gap-2">
@@ -370,8 +370,8 @@ export default function Navbar({ theme, toggleTheme }) {
                                           setShowMoreMenu(false);
                                         }}
                                         className={`p-2.5 rounded-xl border transition-all flex items-center justify-between group/subitem ${isItemActive
-                                            ? 'bg-accent/15 border-accent text-accent font-semibold'
-                                            : 'bg-bg-secondary dark:bg-slate-800/80 border-border-color/50 dark:border-slate-700/50 hover:bg-accent/10 hover:border-accent/40 text-text-primary dark:text-slate-100'
+                                          ? 'bg-accent/15 border-accent text-accent font-semibold'
+                                          : 'bg-bg-secondary dark:bg-slate-800/80 border-border-color/50 dark:border-slate-700/50 hover:bg-accent/10 hover:border-accent/40 text-text-primary dark:text-slate-100'
                                           }`}
                                       >
                                         <div className="flex-1 pr-2">

@@ -53,14 +53,25 @@ const navLinks = [
   { name: 'Admin Console', href: '/admin' },
 ];
 
+// Persistent AudioContext singleton so background notification chimes stay unlocked after first user interaction
+let sharedAudioCtx = null;
+
+const getSharedAudioContext = () => {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return null;
+  if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+    sharedAudioCtx = new AudioContextClass();
+  }
+  return sharedAudioCtx;
+};
+
 // High-tech synthesized notification chime using Web Audio API
-const playNotificationSound = () => {
+const playNotificationSound = async () => {
   try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    const ctx = new AudioContextClass();
+    const ctx = getSharedAudioContext();
+    if (!ctx) return;
     if (ctx.state === 'suspended') {
-      ctx.resume();
+      await ctx.resume();
     }
     const now = ctx.currentTime;
 
@@ -113,25 +124,21 @@ export default function AdminPage({ theme, toggleTheme }) {
   const [leadSourceFilter, setLeadSourceFilter] = useState('all');
   const lastLeadCountRef = useRef(null);
 
-  // Audio unlocker for browser autoplay policies
+  // Unlock and keep persistent AudioContext active on first user interaction
   useEffect(() => {
-    const unlockAudio = () => {
+    const unlockAudio = async () => {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          const dummy = new AudioCtx();
-          if (dummy.state === 'suspended') {
-            dummy.resume();
-          }
-          dummy.close();
+        const ctx = getSharedAudioContext();
+        if (ctx && ctx.state === 'suspended') {
+          await ctx.resume();
         }
       } catch (e) { }
-      window.removeEventListener('click', unlockAudio);
-      window.removeEventListener('keydown', unlockAudio);
     };
-    window.addEventListener('click', unlockAudio);
-    window.addEventListener('keydown', unlockAudio);
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    window.addEventListener('click', unlockAudio, { once: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
     return () => {
+      window.removeEventListener('pointerdown', unlockAudio);
       window.removeEventListener('click', unlockAudio);
       window.removeEventListener('keydown', unlockAudio);
     };
@@ -1005,8 +1012,8 @@ export default function AdminPage({ theme, toggleTheme }) {
             <button
               onClick={() => setActiveTab('cmms-leads')}
               className={`flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all duration-300 cursor-pointer ${activeTab === 'cmms-leads'
-                  ? 'bg-gradient-to-r from-[#e30613] to-red-600 text-white shadow-lg shadow-red-600/30'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+                ? 'bg-gradient-to-r from-[#e30613] to-red-600 text-white shadow-lg shadow-red-600/30'
+                : 'text-slate-400 hover:text-white hover:bg-white/5'
                 }`}
             >
               <div className="flex items-center gap-3">
@@ -1028,8 +1035,8 @@ export default function AdminPage({ theme, toggleTheme }) {
             <button
               onClick={() => setActiveTab('bookings')}
               className={`flex items-center justify-between px-5 py-4 rounded-2xl text-sm font-semibold transition-all duration-300 cursor-pointer ${activeTab === 'bookings'
-                  ? 'bg-accent text-white shadow-lg shadow-accent/20'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+                ? 'bg-accent text-white shadow-lg shadow-accent/20'
+                : 'text-slate-400 hover:text-white hover:bg-white/5'
                 }`}
             >
               <div className="flex items-center gap-3.5">
@@ -1042,8 +1049,8 @@ export default function AdminPage({ theme, toggleTheme }) {
             <button
               onClick={() => setActiveTab('cms-editor')}
               className={`flex items-center justify-between px-5 py-4 rounded-2xl text-sm font-semibold transition-all duration-300 cursor-pointer ${activeTab === 'cms-editor'
-                  ? 'bg-accent text-white shadow-lg shadow-accent/20'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+                ? 'bg-accent text-white shadow-lg shadow-accent/20'
+                : 'text-slate-400 hover:text-white hover:bg-white/5'
                 }`}
             >
               <div className="flex items-center gap-3.5">
@@ -1117,13 +1124,7 @@ export default function AdminPage({ theme, toggleTheme }) {
             {/* Notification Bell */}
             <div className="relative">
               <button
-                onClick={() => {
-                  const nextOpen = !showNotifDropdown;
-                  setShowNotifDropdown(nextOpen);
-                  if (nextOpen) {
-                    playNotificationSound();
-                  }
-                }}
+                onClick={() => setShowNotifDropdown(!showNotifDropdown)}
                 className="p-2.5 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-bg-secondary text-slate-600 dark:text-slate-300 shadow-xs relative cursor-pointer hover:border-accent transition-colors"
                 title="View Notifications"
               >
@@ -1263,8 +1264,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                     <button
                       onClick={() => setShowSearch(!showSearch)}
                       className={`p-3 rounded-xl border transition-all cursor-pointer relative z-10 ${showSearch
-                          ? 'bg-accent/15 border-accent text-accent shadow-inner'
-                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-bg-secondary text-slate-600 dark:text-slate-300 shadow-xs hover:border-accent'
+                        ? 'bg-accent/15 border-accent text-accent shadow-inner'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-bg-secondary text-slate-600 dark:text-slate-300 shadow-xs hover:border-accent'
                         }`}
                     >
                       <Filter className="h-4.5 w-4.5" />
@@ -1546,8 +1547,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                       <button
                         onClick={() => setLeadSourceFilter('all')}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${leadSourceFilter === 'all'
-                            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                           }`}
                       >
                         All Leads ({cmmsLeads.length})
@@ -1556,8 +1557,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                       <button
                         onClick={() => setLeadSourceFilter('cmms')}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${leadSourceFilter === 'cmms'
-                            ? 'bg-[#e30613] text-white shadow-xs'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                          ? 'bg-[#e30613] text-white shadow-xs'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                           }`}
                       >
                         <Sparkles className="w-3 h-3" />
@@ -1567,8 +1568,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                       <button
                         onClick={() => setLeadSourceFilter('iot')}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${leadSourceFilter === 'iot'
-                            ? 'bg-cyan-600 text-white shadow-xs'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                          ? 'bg-cyan-600 text-white shadow-xs'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                           }`}
                       >
                         <Cpu className="w-3 h-3" />
@@ -1578,8 +1579,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                       <button
                         onClick={() => setLeadSourceFilter('ai')}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${leadSourceFilter === 'ai'
-                            ? 'bg-violet-600 text-white shadow-xs'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                          ? 'bg-violet-600 text-white shadow-xs'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                           }`}
                       >
                         <Brain className="w-3 h-3" />
@@ -1644,10 +1645,10 @@ export default function AdminPage({ theme, toggleTheme }) {
                             <div
                               key={lead.id}
                               className={`w-full p-6 bg-white/95 dark:bg-bg-secondary/95 border rounded-3xl shadow-lg hover:shadow-xl transition-all duration-300 space-y-4 relative overflow-hidden ${isAi
-                                  ? 'border-violet-500/30 hover:border-violet-500/60'
-                                  : isIot
-                                    ? 'border-cyan-500/30 hover:border-cyan-500/60'
-                                    : 'border-slate-200/80 dark:border-slate-800 hover:border-red-500/40'
+                                ? 'border-violet-500/30 hover:border-violet-500/60'
+                                : isIot
+                                  ? 'border-cyan-500/30 hover:border-cyan-500/60'
+                                  : 'border-slate-200/80 dark:border-slate-800 hover:border-red-500/40'
                                 }`}
                             >
                               {/* Top Bar of Card */}
@@ -1774,10 +1775,10 @@ export default function AdminPage({ theme, toggleTheme }) {
                                           : `mailto:${lead.email}?subject=A8%20CMMS%20Consultation%20for%20${encodeURIComponent(lead.company)}&body=Hi%20${encodeURIComponent(lead.name)},%0D%0A%0D%0AThank%20you%20for%20your%20inquiry%20regarding%20A8%20CMMS.%0D%0A%0D%0ABest%20regards,%0D%0AAptiv8%20Solutions`
                                     }
                                     className={`px-4 py-2 rounded-xl text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs ${isAi
-                                        ? 'bg-violet-600 hover:bg-violet-700'
-                                        : isIot
-                                          ? 'bg-cyan-600 hover:bg-cyan-700'
-                                          : 'bg-[#e30613] hover:bg-[#c20510]'
+                                      ? 'bg-violet-600 hover:bg-violet-700'
+                                      : isIot
+                                        ? 'bg-cyan-600 hover:bg-cyan-700'
+                                        : 'bg-[#e30613] hover:bg-[#c20510]'
                                       }`}
                                   >
                                     <Mail className="w-3.5 h-3.5" />
@@ -1830,8 +1831,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                         key={tab.id}
                         onClick={() => setCmsSubTab(tab.id)}
                         className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all duration-300 cursor-pointer ${cmsSubTab === tab.id
-                            ? 'bg-accent text-white shadow-md'
-                            : 'bg-white border border-slate-200 text-slate-600 hover:border-accent hover:text-accent'
+                          ? 'bg-accent text-white shadow-md'
+                          : 'bg-white border border-slate-200 text-slate-600 hover:border-accent hover:text-accent'
                           }`}
                       >
                         {tab.label}
@@ -2788,8 +2789,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                               className="group flex items-start justify-between py-2.5 border-b border-slate-100 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer text-left w-full"
                             >
                               <span className={`text-xs sm:text-sm md:text-base font-bold font-display group-hover:text-accent transition-colors leading-snug whitespace-nowrap overflow-hidden text-ellipsis ${location.pathname.startsWith('/a8-')
-                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
-                                  : 'text-slate-900 dark:text-slate-100'
+                                ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
+                                : 'text-slate-900 dark:text-slate-100'
                                 }`}>
                                 {link.name}
                               </span>
@@ -2803,8 +2804,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                             >
                               <div className="flex items-center gap-2">
                                 <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug ${isMoreActive
-                                    ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
-                                    : 'text-slate-900 dark:text-slate-100'
+                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
+                                  : 'text-slate-900 dark:text-slate-100'
                                   }`}>
                                   {link.name}
                                 </span>
@@ -2826,8 +2827,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                               className="group flex items-start justify-between py-2.5 border-b border-slate-100 dark:border-slate-800/40 hover:border-accent/40 transition-colors cursor-pointer"
                             >
                               <span className={`text-base sm:text-lg font-bold font-display group-hover:text-accent transition-colors leading-snug pr-2 ${location.pathname === link.href
-                                  ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
-                                  : 'text-slate-900 dark:text-slate-100'
+                                ? 'bg-clip-text text-transparent bg-gradient-to-r from-accent via-[#ff6a75] to-amber-500 font-extrabold drop-shadow-sm'
+                                : 'text-slate-900 dark:text-slate-100'
                                 }`}>
                                 {link.name}
                               </span>
@@ -2848,7 +2849,7 @@ export default function AdminPage({ theme, toggleTheme }) {
                                 className="mt-2 mb-2 p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-accent/30 rounded-2xl shadow-xl backdrop-blur-md overflow-hidden space-y-2"
                               >
                                 <span className="text-[10px] uppercase tracking-wider text-accent font-mono font-bold block px-1">
-                                  Facilities Management Modules
+                                  Facilities Management Packages
                                 </span>
 
                                 <div className="grid grid-cols-1 gap-2">
@@ -2977,8 +2978,8 @@ export default function AdminPage({ theme, toggleTheme }) {
                                           setNavShowMoreMenu(false);
                                         }}
                                         className={`p-2.5 rounded-xl border transition-all flex items-center justify-between group/subitem ${isItemActive
-                                            ? 'bg-accent/15 border-accent text-accent font-semibold'
-                                            : 'bg-white dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 hover:bg-accent/10 hover:border-accent/40 text-slate-900 dark:text-slate-100'
+                                          ? 'bg-accent/15 border-accent text-accent font-semibold'
+                                          : 'bg-white dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 hover:bg-accent/10 hover:border-accent/40 text-slate-900 dark:text-slate-100'
                                           }`}
                                       >
                                         <div className="flex-1 pr-2">
